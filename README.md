@@ -153,7 +153,9 @@ to page"; the 100 mm bar on the sheet is there to check the scale.
 The starter catalog contains small distribution boards from ABB (ComfortLine Compact CA/CU, UK600), Hager
 (volta, univers) and Schneider (Resi9 KV); modular devices from Hager, ABB and Schneider; surge arresters from
 DEHN and Hager; Phoenix Contact terminal blocks; main-line branch terminals from Hager and f-tronic; and
-meters. Article names in the catalog are stored in German.
+meters. It also contains DIN-rail power supplies and smart-home devices: Mean Well HDR-15-5 (5 V, 2.4 A),
+SONOFF Basic DIN Rail Zigbee switch (BASIC-ZB1GSP), Shelly 3EM and Shelly Pro 3EM 120A energy meters. Article
+names in the catalog are stored in German.
 
 - **verified** (geprüft): dimensions or article numbers checked against manufacturer documents.
 - **unverified** (ungeprüft): created from the DIN 43880 grid (1 module = 17.5 mm) or from typical values.
@@ -233,10 +235,22 @@ Optionally the app backs up automatically once a day when something has changed.
 - The app speaks plain HTTP. For access from outside the local network, put a reverse proxy with TLS in front.
 - Configured backup targets also receive the data of password-protected profiles.
 
-## Version
+## Version and updates
 
-The running version is shown at the top right of the interface, next to a link to this repository. After an
-update the browser loads the new interface automatically; if it still shows the old one, reload with
+The running version is shown at the top right of the interface, next to a link to this repository. The app
+checks GitHub for a newer version every six hours; when one exists, a green **Update to x.y** button appears
+at the top right. **Settings → Software update** shows the installed and the latest version, checks on demand
+and installs the update with **Update now**: the app downloads the current version from GitHub, backs up the
+data first (`/var/backups/verteiler`, the last three are kept) and restarts. Profiles, configurations and
+settings are kept.
+
+How it works: the app runs as an unprivileged user and only creates the file
+`/var/lib/verteiler/update-request`. A systemd path unit (`verteiler-update.path`, set up by
+`install/setup.sh`) then runs `/opt/verteiler/self-update.sh` as root. Installations from before version 1.5
+need one update with `update-proxmox.sh` first. With Docker the app only shows the notice and the command
+(`git pull && docker compose up -d --build`), because a container cannot replace its own image.
+
+After an update the browser loads the new interface automatically; if it still shows the old one, reload with
 Ctrl+F5 once.
 
 ## Technology

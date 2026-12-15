@@ -12,6 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 
 ENV VERTEILER_DATA=/data \
+    PANELATLAS_INSTALL=docker \
     PYTHONUNBUFFERED=1
 USER verteiler
 VOLUME /data

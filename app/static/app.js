@@ -64,10 +64,12 @@ function crumbs(parts) { $('#crumbs').innerHTML = parts.map(([txt, href]) => hre
 function teStr(mm) { const n = mm / TE; return Math.abs(n * 2 - Math.round(n * 2)) < 0.02 ? num(Math.round(n * 2) / 2) + ' ' + t('TE') : num(mm) + ' mm'; }
 let META = { version: '', repo: 'https://github.com/xpistaki-bit/PanelAtlas' };
 fetch('/api/state').then(r => r.json()).then(j => { META = { ...META, ...j }; drawHeader(); if (location.hash.replace(/^#\/?/, '') === '') route(); }).catch(() => { });
+fetch('/api/update').then(r => r.json()).then(j => { META.update = j; drawHeader(); }).catch(() => { });
 const ghIcon = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>';
 function drawHeader() {
   document.documentElement.lang = LANG;
-  $('#nav').innerHTML = `<a class="gh" href="${h(META.repo)}" target="_blank" rel="noopener" title="${t('Projekt auf GitHub')}">${ghIcon}${META.version ? 'v' + h(META.version) : 'GitHub'}</a><a href="#/">${t('Profile')}</a><a href="#/katalog">${t('Katalog')}</a><a href="#/einstellungen">${t('Einstellungen')}</a>
+  const up = META.update?.available ? `<a class="upd" href="#/einstellungen" title="${t('Neue Version verfügbar')}">⬆ ${t('Update auf {v}', { v: h(META.update.latest) })}</a>` : '';
+  $('#nav').innerHTML = `${up}<a class="gh" href="${h(META.repo)}" target="_blank" rel="noopener" title="${t('Projekt auf GitHub')}">${ghIcon}${META.version ? 'v' + h(META.version) : 'GitHub'}</a><a href="#/">${t('Profile')}</a><a href="#/katalog">${t('Katalog')}</a><a href="#/einstellungen">${t('Einstellungen')}</a>
     <span class="lang" role="group" aria-label="Sprache / Language"><button data-l="de" class="${LANG === 'de' ? 'on' : ''}">DE</button><button data-l="en" class="${LANG === 'en' ? 'on' : ''}">EN</button></span>`;
   $$('#nav [data-l]').forEach(b => b.onclick = () => { LANG = b.dataset.l; localStorage.setItem('vs_lang', LANG); drawHeader(); route(); });
 }
@@ -780,10 +782,57 @@ async function editCatalog(x, kind) {
   if (r) { catalogCache = null; viewCatalog(kind); }
 }
 
+/* ---------------------------------------------------------------- Programm-Update */
+function updateBox(u) {
+  if (!u) return `<div class="info">${t('Update-Prüfung nicht möglich.')}</div>`;
+  const when = u.checked ? new Date(u.checked * 1000).toLocaleString(loc()) : '–';
+  let html = `<div class="updcard ${u.available ? 'new' : ''}"><div><b>${t('Installiert')}: v${h(u.current)}</b><br>${u.latest ? t('Neueste Version auf GitHub') + ': v' + h(u.latest) : t('Neueste Version unbekannt')}
+    <br><small>${t('Zuletzt geprüft')}: ${h(when)}${u.error ? ' · ' + t('Fehler') + ': ' + h(u.error) : ''}</small></div><span class="grow"></span>
+    <div class="row"><button class="sm" id="updchk">${t('Nach Updates suchen')}</button><a class="btn sm" href="${h(u.repo)}/commits/main" target="_blank" rel="noopener">${t('Änderungen ansehen')}</a>
+    ${u.available && u.can_install ? `<button class="pri" id="updgo">${t('Jetzt aktualisieren')}</button>` : ''}</div></div>`;
+  if (u.available && u.mode === 'docker') html += `<div class="info">${t('Docker: im Ordner von PanelAtlas auf dem Docker-Host ausführen:')}<br><span class="mono">git pull && docker compose up -d --build</span></div>`;
+  else if (u.available && !u.can_install) html += `<div class="info">${t('Diese Installation kann sich noch nicht selbst aktualisieren. Einmalig auf dem Proxmox-Host das Update-Skript ausführen (siehe README), danach geht es hier per Knopfdruck.')}</div>`;
+  else if (!u.available && u.latest) html += `<p class="sub" style="margin:6px 0">✓ ${t('PanelAtlas ist auf dem neuesten Stand.')}</p>`;
+  if (u.status?.state === 'failed') html += `<div class="warnbox">${t('Das letzte Update ist fehlgeschlagen. Die bisherige Version läuft weiter.')}</div>`;
+  return html;
+}
+function wireUpdate() {
+  if ($('#updchk')) $('#updchk').onclick = async () => {
+    $('#updchk').disabled = true;
+    try { const u = await api('GET', '/api/update?force=1'); META.update = u; drawHeader(); $('#updbox').innerHTML = updateBox(u); wireUpdate(); toast(u.available ? t('Update auf {v}', { v: u.latest }) : t('PanelAtlas ist auf dem neuesten Stand.')); }
+    catch (e) { toast(e.message, true); $('#updchk').disabled = false; }
+  };
+  if ($('#updgo')) $('#updgo').onclick = () => runUpdate(META.update.latest);
+}
+async function runUpdate(target) {
+  const ok = await dialog(t('PanelAtlas aktualisieren'), `<p>${t('Version {v} wird von GitHub geladen und installiert. Profile, Konfigurationen und Einstellungen bleiben erhalten; vorher wird automatisch eine Sicherung der Daten im Container angelegt.', { v: h(target) })}</p>
+    <p class="sub">${t('Das dauert meist 1–3 Minuten. Die Seite lädt danach von selbst neu.')}</p>`, { ok: t('Jetzt aktualisieren') });
+  if (!ok) return;
+  try { await api('POST', '/api/update/install'); } catch (e) { toast(e.message, true); return; }
+  const started = Date.now();
+  dialog(t('Update läuft …'), `<div class="updrun"><span class="spin"></span><span id="updmsg">${t('Update wird gestartet …')}</span></div><pre class="updlog" id="updlog" hidden></pre>`, { ok: '' });
+  const msg = s => { if ($('#updmsg')) $('#updmsg').textContent = s; };
+  const tick = async () => {
+    if (!$('#dlg').open) return;
+    try {
+      const r = await api('GET', '/api/update/status');
+      if (r.version !== META.version) { msg(t('Fertig. Neue Version {v} ist installiert.', { v: r.version })); setTimeout(() => location.reload(), 1500); return; }
+      const s = r.status?.state;
+      if (s === 'failed') { msg(t('Das Update ist fehlgeschlagen. Die bisherige Version läuft weiter.')); if (r.log) { $('#updlog').hidden = false; $('#updlog').textContent = r.log; } return; }
+      if (s === 'done') { msg(t('Fertig.')); setTimeout(() => location.reload(), 1000); return; }
+      msg(s === 'running' ? t('Neue Version wird installiert …') : t('Update wird gestartet …'));
+    } catch (e) { msg(t('PanelAtlas startet neu …')); }
+    if (Date.now() - started > 15 * 60 * 1000) { msg(t('Das dauert ungewöhnlich lange. Bitte die Seite später neu laden.')); return; }
+    setTimeout(tick, 3000);
+  };
+  setTimeout(tick, 2000);
+}
+
 /* ---------------------------------------------------------------- Einstellungen */
 async function viewSettings() {
   crumbs([[t('Einstellungen')]]);
-  const [st, b] = await Promise.all([api('GET', '/api/state'), api('GET', '/api/backup')]);
+  const [st, b, u] = await Promise.all([api('GET', '/api/state'), api('GET', '/api/backup'), api('GET', '/api/update').catch(() => null)]);
+  if (u) { META.update = u; drawHeader(); }
   const s = b.settings, CLOUD = { gdrive: 'Google Drive', onedrive: 'OneDrive' };
   const tHtml = (x, i) => CLOUD[x.type] ? `<tr data-i="${i}"><td><b>${CLOUD[x.type]}</b><input type="hidden" data-k="type" value="${x.type}"><input type="hidden" data-k="id" value="${h(x.id)}"></td>
     <td>${x.connected ? `<span class="badge ok">${t('verbunden')}</span> ${h(x.account || '')}` : `<span class="badge err">${t('nicht verbunden')}</span>`} <button class="sm" data-recon="${i}">${x.connected ? t('Neu verbinden') : t('Verbinden')}</button>
@@ -794,6 +843,7 @@ async function viewSettings() {
       : x.type === 'webdav' ? `<input data-k="url" value="${h(x.url || '')}" placeholder="https://cloud.example.de/remote.php/dav/files/NAME/Verteiler"><div class="two" style="margin-top:6px"><input data-k="user" value="${h(x.user || '')}" placeholder="${t('Benutzer')}"><input data-k="password" type="password" value="${h(x.password || '')}" placeholder="${t('Passwort / App-Token')}"></div>`
         : `<input data-k="remote" value="${h(x.remote || '')}" placeholder="gdrive:Verteiler">`}</td><td class="act"><button class="sm danger" data-rm="${i}">${t('Entfernen')}</button></td></tr>`;
   app.innerHTML = `<div class="page"><h1>${t('Einstellungen')}</h1><p class="sub">${t('Sicherung und Zugriffsschutz')}</p>
+    <h2>${t('Programm-Update')}</h2><div id="updbox">${updateBox(u)}</div>
     <h2>${t('Sicherungsziele')}</h2><table id="tg">${s.targets.map(tHtml).join('') || `<tr><td>${t('Noch kein Ziel eingerichtet.')}</td></tr>`}</table>
     <div class="cloudbtns"><button class="cloud g" id="cg">${t('Mit Google Drive verbinden')}</button><button class="cloud m" id="cm">${t('Mit OneDrive verbinden')}</button></div>
     <div class="row" style="margin-top:10px"><button id="tadd">${t('+ Anderes Ziel (Ordner, WebDAV, rclone)')}</button><label class="chk" style="margin:0"><input type="checkbox" id="auto" ${s.auto_hours ? 'checked' : ''}> ${t('täglich automatisch sichern, wenn sich etwas geändert hat')}</label><span class="grow"></span><button id="tsave">${t('Ziele speichern')}</button><button class="pri" id="trun">${t('Jetzt sichern')}</button></div>
@@ -813,6 +863,7 @@ async function viewSettings() {
     <div class="row"><input id="apw" type="password" placeholder="${st.admin_locked ? t('Neues Passwort (leer = entfernen)') : t('Passwort setzen')}" style="width:260px" autocomplete="new-password"><button id="apws">${t('Speichern')}</button><button id="lo">${t('Überall abmelden')}</button></div></div>`;
   const collect = () => $$('#tg tr[data-i]').map(tr => Object.fromEntries($$('[data-k]', tr).map(i => [i.dataset.k, i.value])));
   const store = async targets => { await api('PUT', '/api/backup', { targets, auto_hours: $('#auto').checked ? 24 : 0 }); };
+  wireUpdate();
   $('#tadd').onclick = async () => { await store([...collect(), { type: 'local', path: '' }]); route(); };
   const connect = async (type, target_id) => {
     const avail = b.cloud[type];

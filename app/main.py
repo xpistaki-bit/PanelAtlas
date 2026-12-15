@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
 
-from . import backup, catalog_io, cloud, export, render
+from . import backup, catalog_io, cloud, export, render, updater
 from .checks import run_checks, stats
 from .render import render_svg
 from .version import REPO_URL, VERSION
@@ -848,6 +848,33 @@ def _auto_backup_loop():
 threading.Thread(target=_auto_backup_loop, daemon=True).start()
 
 
+# ------------------------------------------------------------------ Programm-Update
+@app.get("/api/update")
+def update_get(force: int = 0):
+    return updater.info(DATA, force=bool(force))
+
+
+@app.post("/api/update/install")
+def update_install(request: Request):
+    with db() as c:
+        guard_admin(c, request)
+    if updater.mode() != "systemd":
+        raise HTTPException(400, "Diese Installation kann sich nicht selbst aktualisieren")
+    updater.request(DATA)
+    return dict(ok=True)
+
+
+@app.get("/api/update/status")
+def update_status(request: Request):
+    with db() as c:
+        guard_admin(c, request)
+    s = updater.status(DATA)
+    return dict(version=VERSION, status=s, log=updater.log_tail(DATA) if s and s.get("state") in ("failed", "running") else "")
+
+
+updater.background()
+
+
 ERR_EN = {
     "Profil nicht gefunden": "Profile not found", "Anmeldung für dieses Profil erforderlich": "Sign-in required for this profile",
     "Admin-Anmeldung erforderlich (unter Einstellungen anmelden)": "Admin sign-in required (sign in under Settings)",
@@ -860,6 +887,7 @@ ERR_EN = {
     "Unbekannter Dienst": "Unknown service", "Der Code ist abgelaufen, bitte neu verbinden": "The code has expired, please connect again",
     "Für diesen Dienst ist keine App-Kennung (Client-ID) eingerichtet": "No app ID (client ID) is configured for this service",
     "Anmeldung wurde abgelehnt": "Sign-in was declined",
+    "Diese Installation kann sich nicht selbst aktualisieren": "This installation cannot update itself",
 }
 
 

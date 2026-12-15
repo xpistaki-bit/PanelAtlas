@@ -2283,6 +2283,126 @@
  },
  {
   "kind": "device",
+  "manufacturer": "Mean Well",
+  "series": "HDR",
+  "article": "HDR-15-5",
+  "name": "Hutschienen-Netzteil 5 V DC, 2,4 A, 12 W (Eingang 100–240 V AC)",
+  "data": {
+   "category": "other",
+   "width_mm": 17.5,
+   "height_mm": 90,
+   "poles": 1,
+   "current_a": 2.4,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": "Maße laut Mean-Well-Datenblatt: 17,5 × 90 × 54,5 mm; Ausgangsspannung 5,0–5,5 V einstellbar",
+   "look": {
+    "actuator": "none",
+    "symbol": "transformer",
+    "led": "green",
+    "text1": "5 V DC",
+    "text2": "2,4 A",
+    "window": false,
+    "show_rating": false
+   }
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "SONOFF",
+  "series": "Basic DIN Rail",
+  "article": "BASIC-ZB1GSP",
+  "name": "Zigbee-3.0-Schalter mit Energiemessung, 32 A, 1 Schließer (100–240 V AC)",
+  "data": {
+   "category": "relay",
+   "width_mm": 18,
+   "height_mm": 84,
+   "poles": 1,
+   "current_a": 32,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": "Maße laut SONOFF: 84 × 66,5 × 18 mm",
+   "look": {
+    "actuator": "button",
+    "actuator_pos": "center",
+    "actuator_color": "orange",
+    "symbol": "relay",
+    "led": "green",
+    "text1": "Zigbee",
+    "text2": "32 A",
+    "window": false,
+    "show_rating": false
+   }
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Shelly",
+  "series": "3EM",
+  "article": "Shelly 3EM",
+  "name": "Energiemessgerät 3-phasig, Wi-Fi, 3 Kanäle, mit 3 Stromwandlern 120 A",
+  "data": {
+   "category": "other",
+   "width_mm": 36,
+   "height_mm": 85,
+   "poles": 3,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Breite 36 mm (2 TE) laut Händlerangabe, Höhe Richtwert; bitte am Gerät prüfen",
+   "look": {
+    "actuator": "none",
+    "symbol": "",
+    "led": "green",
+    "text1": "3EM",
+    "text2": "Wi-Fi",
+    "window": false,
+    "show_rating": false
+   }
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Shelly",
+  "series": "Pro",
+  "article": "Shelly Pro 3EM 120A",
+  "name": "Energiemessgerät 3-phasig (Pro 3EM v2), WLAN, LAN, Bluetooth, inkl. 3 Stromwandler 120 A",
+  "data": {
+   "category": "other",
+   "width_mm": 19,
+   "height_mm": 94,
+   "poles": 3,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Herstellerangabe 94 × 19 × 69 mm; Breite bitte am Gerät prüfen",
+   "look": {
+    "actuator": "button",
+    "actuator_pos": "center",
+    "actuator_color": "white",
+    "symbol": "",
+    "led": "green",
+    "text1": "Pro 3EM",
+    "text2": "LAN",
+    "window": false,
+    "show_rating": false
+   }
+  }
+ },
+ {
+  "kind": "device",
   "manufacturer": "ABB",
   "series": "S200",
   "article": "S201-B6",

@@ -178,3 +178,15 @@ details.adv summary{cursor:pointer;color:var(--mute);font-size:13px}
 .card.pcard{display:flex;align-items:center;gap:12px}
 .card.pcard span b{display:block}
 .who{display:flex;align-items:center;gap:12px;margin:6px 0 4px;font-size:16px}
+/* Programm-Update */
+#nav a.upd{background:#2b8a3e;color:#fff;border-radius:12px;padding:3px 10px;font-weight:700;font-size:12.5px;text-decoration:none}
+#nav a.upd:hover{background:#237032}
+.updcard{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0}
+.updcard.new{border-color:#2b8a3e;border-left:4px solid #2b8a3e}
+.updrun{display:flex;gap:12px;align-items:center;padding:14px 0;font-size:14px}
+.spin{width:20px;height:20px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:spin 0.9s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.updlog{max-height:240px;overflow:auto;background:#1f2a37;color:#e6e6e6;font-size:11.5px;padding:8px 10px;border-radius:6px;white-space:pre-wrap}
+.updcard>div:first-child{flex:1 1 260px;min-width:0}
+.updcard .row{flex-wrap:wrap;flex:0 1 auto}
+.updcard .grow{display:none}

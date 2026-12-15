@@ -124,6 +124,20 @@ if hager_ok("ESC225"):
     dev("Hager", "Schaltgeräte", "ESC225", "Installationsschütz 25 A, 2 Schließer, 230 V", "relay", te=1, poles=2, current_a=25, verified=False, note="Breite bitte prüfen",
         look=dict(actuator="none", symbol="contactor", window=True, text1="25 A", text2="230 V~", show_rating=False))
 
+# Netzteile und Smart-Home-Geräte für die Hutschiene
+dev("Mean Well", "HDR", "HDR-15-5", "Hutschienen-Netzteil 5 V DC, 2,4 A, 12 W (Eingang 100–240 V AC)", "other", width_mm=17.5, height_mm=90, current_a=2.4,
+    note="Maße laut Mean-Well-Datenblatt: 17,5 × 90 × 54,5 mm; Ausgangsspannung 5,0–5,5 V einstellbar",
+    look=dict(actuator="none", symbol="transformer", led="green", text1="5 V DC", text2="2,4 A", window=False, show_rating=False))
+dev("SONOFF", "Basic DIN Rail", "BASIC-ZB1GSP", "Zigbee-3.0-Schalter mit Energiemessung, 32 A, 1 Schließer (100–240 V AC)", "relay", width_mm=18, height_mm=84, current_a=32,
+    note="Maße laut SONOFF: 84 × 66,5 × 18 mm",
+    look=dict(actuator="button", actuator_pos="center", actuator_color="orange", symbol="relay", led="green", text1="Zigbee", text2="32 A", window=False, show_rating=False))
+dev("Shelly", "3EM", "Shelly 3EM", "Energiemessgerät 3-phasig, Wi-Fi, 3 Kanäle, mit 3 Stromwandlern 120 A", "other", width_mm=36, height_mm=85, poles=3,
+    verified=False, note="Breite 36 mm (2 TE) laut Händlerangabe, Höhe Richtwert; bitte am Gerät prüfen",
+    look=dict(actuator="none", symbol="", led="green", text1="3EM", text2="Wi-Fi", window=False, show_rating=False))
+dev("Shelly", "Pro", "Shelly Pro 3EM 120A", "Energiemessgerät 3-phasig (Pro 3EM v2), WLAN, LAN, Bluetooth, inkl. 3 Stromwandler 120 A", "other", width_mm=19, height_mm=94, poles=3,
+    verified=False, note="Herstellerangabe 94 × 19 × 69 mm; Breite bitte am Gerät prüfen",
+    look=dict(actuator="button", actuator_pos="center", actuator_color="white", symbol="", led="green", text1="Pro 3EM", text2="LAN", window=False, show_rating=False))
+
 # ABB (Typbezeichnungen; Maße nach DIN 43880, nicht einzeln gegen Katalog geprüft)
 for ch in ("B", "C"):
     for a in AMPS:
