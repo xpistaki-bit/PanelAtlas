@@ -231,5 +231,10 @@ window.I18N_EN = {
   "Update-Prüfung nicht möglich.": "Update check not possible.",
   "Update wird gestartet …": "Starting update …",
   "Version {v} wird von GitHub geladen und installiert. Profile, Konfigurationen und Einstellungen bleiben erhalten; vorher wird automatisch eine Sicherung der Daten im Container angelegt.": "Version {v} is downloaded from GitHub and installed. Profiles, configurations and settings are kept; a backup of the data is created in the container first.",
-  "Zuletzt geprüft": "Last checked"
+  "Zuletzt geprüft": "Last checked",
+  "vorherige Seite": "previous page",
+  "nächste Seite": "next page",
+  "alle Seiten": "all pages",
+  "Seite {a} von {b}": "Page {a} of {b}",
+  "{n} Seiten": "{n} pages"
 };
