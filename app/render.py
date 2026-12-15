@@ -17,8 +17,58 @@ MARK_COL = {"red": "#ff1744", "yellow": "#ffea00", "magenta": "#ff00e5", "cyan":
 # Hintergrund / Schriftfarbe der Beschriftungsfelder
 LABEL_COL = {"yellow": ("#fff176", "#111"), "orange": ("#ffb74d", "#111"), "red": ("#e53935", "#fff"), "pink": ("#f48fb1", "#111"), "purple": ("#8e44ad", "#fff"),
              "blue": ("#1e88e5", "#fff"), "lightblue": ("#90caf9", "#111"), "cyan": ("#4dd0e1", "#111"), "green": ("#43a047", "#fff"), "lime": ("#dce775", "#111"),
-             "brown": ("#8d6e63", "#fff"), "grey": ("#cfd8dc", "#111")}
+             "brown": ("#8d6e63", "#fff"), "grey": ("#cfd8dc", "#111"), "white": ("#fff", "#111")}
 PHASE_COLOR = {"L1": "#8b5a2b", "L2": "#222222", "L3": "#777777", "L1-L3": "#b0452c"}
+# Farbregeln für Beschriftungen: Funktion enthält ein Stichwort -> Farbe (einstellbar unter „Etiketten“)
+DEFAULT_LABEL_RULES = [
+    {"match": "Steckdose, Socket", "color": "#1e88e5"},
+    {"match": "Licht, Beleuchtung, Light", "color": "#fff176"},
+    {"match": "Rollladen, Rollläden, Rolladen, Rolläden, Jalousie, Raffstore, Shutter, Blind", "color": "#43a047"},
+    {"match": "Herd, Backofen, Kochfeld, Cooker, Oven, Hob", "color": "#e53935"},
+    {"match": "Heizung, Wärmepumpe, Heating, Heat pump", "color": "#ffb74d"},
+]
+
+
+def _hex(c):
+    c = str(c or "").strip()
+    if len(c) == 7 and c[0] == "#" and all(ch in "0123456789abcdefABCDEF" for ch in c[1:]):
+        return c.lower()
+    return None
+
+
+def text_on(bg):
+    """Schwarz oder weiß, je nachdem was auf der Hintergrundfarbe besser lesbar ist."""
+    r, g, b = (int(bg[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    lum = 0.2126 * r ** 2.2 + 0.7152 * g ** 2.2 + 0.0722 * b ** 2.2
+    return "#111" if lum > 0.22 else "#fff"
+
+
+def clean_rules(rules):
+    out = []
+    for r in rules if isinstance(rules, list) else []:
+        if not isinstance(r, dict):
+            continue
+        col, match = _hex(r.get("color")), str(r.get("match") or "").strip()[:300]
+        if col and match:
+            out.append({"match": match, "color": col})
+    return out[:40]
+
+
+def label_colors(it, rules=None):
+    """(Hintergrund, Schrift) des Beschriftungsfelds: eigene Farbe des Geräts vor Farbregel vor weiß."""
+    own = it.get("label_color") or ""
+    if own in LABEL_COL:
+        return LABEL_COL[own]
+    if _hex(own):
+        return _hex(own), text_on(_hex(own))
+    fn = str(it.get("function") or "").lower()
+    if fn:
+        for r in rules or []:
+            words = [w.strip().lower() for w in str(r.get("match", "")).split(",") if w.strip()]
+            col = _hex(r.get("color"))
+            if col and any(w in fn for w in words):
+                return col, text_on(col)
+    return "#fff", "#111"
 
 
 def esc(s):
@@ -387,14 +437,14 @@ def pen_blocks_svg(cfg, g):
     return "".join(f'<g class="pen" data-pen="{k}">{"".join(v)}</g>' for k, v in out.items() if v), bottom_y
 
 
-def _label(o, y0, sh, k=1.0):
+def _label(o, y0, sh, k=1.0, rules=None):
     """Beschriftungsfeld unter dem Gerät. k = Schriftfaktor (cfg.view.label_scale)."""
     it, x, w = o["item"], o["x"], o["w"]
     cat = it["dev"].get("category")
     tag, fn, room = it.get("tag", ""), it.get("function", ""), it.get("room", "")
     if cat == "blank" or not (tag or fn or room):
         return ""
-    bg, fg = LABEL_COL.get(it.get("label_color") or "", ("#fff", "#111"))
+    bg, fg = label_colors(it, rules)
     s = [f'<rect x="{x+0.3:.2f}" y="{y0:.2f}" width="{w-0.6:.2f}" height="{sh:.2f}" fill="{bg}" stroke="#9a9a94" stroke-width="0.2"/>']
     ph = it.get("phase")
     if ph in PHASE_COLOR:
@@ -431,6 +481,7 @@ def render_svg(cfg, media_dir, embed=False, standalone=True, crop=None):
     W, H, pitch = g["W"], g["H"], g["pitch"]
     cover = bool(cfg.get("view", {}).get("cover"))
     k = label_scale(cfg)
+    rules = cfg.get("label_rules")
     m = 12
     s = []
     vb = crop or (-m, -m, W + 2 * m, H + 2 * m)
@@ -487,9 +538,9 @@ def render_svg(cfg, media_dir, embed=False, standalone=True, crop=None):
             sh = max(8.0, min(sh, pen_bottom - 1.5 - y0))
         for o in row["items"]:
             if o["item"]["dev"].get("category") == "meter":
-                lab = _label(o, o["y"] + o["h"] + 1, min(16.0 * k, 26), k)
+                lab = _label(o, o["y"] + o["h"] + 1, min(16.0 * k, 26), k, rules)
             else:
-                lab = _label(o, y0, sh, k)
+                lab = _label(o, y0, sh, k, rules)
             if lab:
                 s.append(f'<g class="lbl" data-id="{esc(o["item"]["id"])}">{lab}</g>')
         if over:

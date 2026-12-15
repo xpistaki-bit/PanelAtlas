@@ -152,3 +152,29 @@ dialog.wide{min-width:min(1040px,95vw);max-width:95vw}
 .herofoot{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;white-space:nowrap;color:#c3dcec;font-size:12.5px;background:rgba(5,16,26,.78);padding:5px 14px;border-radius:14px;border:1px solid rgba(120,200,255,.3)}
 .herofoot a{color:#e6f3ff;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
 .herofoot a:hover{text-decoration:underline}
+/* Platzwarnung im Editor */
+.overwarn{font-size:12.5px;font-weight:700;color:#fff;background:var(--err);border-radius:12px;padding:3px 10px}
+.warnbox{background:#fde3e3;border:1px solid #f2b8b8;border-left:4px solid var(--err);border-radius:6px;padding:10px 12px;font-size:13.5px;color:var(--ink);margin:6px 0}
+.warnbox ul{margin:6px 0 8px 18px;padding:0}
+/* Farbregeln und freie Farbe */
+.swb.pick{position:relative;overflow:hidden;background:conic-gradient(#e53935,#fff176,#43a047,#4dd0e1,#1e88e5,#8e44ad,#e53935);cursor:pointer}
+.swb.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0}
+.lrule{display:flex;gap:6px;align-items:center;margin:4px 0}
+.lrule input[type=color]{width:38px;height:32px;padding:2px;flex:none}
+.lrule input:not([type]){flex:1}
+/* Cloud-Sicherung */
+.cloudbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button.cloud{font-weight:600;padding:9px 16px}
+button.cloud.g{border-color:#1a73e8;color:#1a73e8}
+button.cloud.m{border-color:#0078d4;color:#0078d4}
+.devcode{font:700 28px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;background:#f8f7f3;border:1px dashed var(--line);border-radius:8px;padding:10px 16px;margin:8px 0;display:inline-block;user-select:all}
+ol.steps{padding-left:20px;line-height:1.6}
+ol.steps li{margin-bottom:10px}
+details.adv{margin-top:14px}
+details.adv summary{cursor:pointer;color:var(--mute);font-size:13px}
+/* Profilbild */
+.avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.avatar.lg{width:52px;height:52px;font-size:19px}
+.card.pcard{display:flex;align-items:center;gap:12px}
+.card.pcard span b{display:block}
+.who{display:flex;align-items:center;gap:12px;margin:6px 0 4px;font-size:16px}

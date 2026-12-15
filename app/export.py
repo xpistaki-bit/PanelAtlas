@@ -9,7 +9,7 @@ import cairosvg
 from pypdf import PdfReader, PdfWriter
 
 from .checks import run_checks, stats
-from .render import CAT_LABEL, LABEL_COL, PHASE_COLOR, TE, esc, layout, render_svg
+from .render import CAT_LABEL, DEFAULT_LABEL_RULES, PHASE_COLOR, TE, clean_rules, esc, label_colors, layout, render_svg
 
 FONT = 'font-family="DejaVu Sans, Arial, Helvetica, sans-serif"'
 CAT_LABEL_EN = {"ls": "MCB", "rcd": "RCD", "rcbo": "RCBO", "afdd": "AFDD", "spd": "Surge protection", "switch": "Switch",
@@ -43,8 +43,15 @@ def tr(key, lang):
     return S[key][1 if lang == "en" else 0]
 
 
+def label_rules(con):
+    r = con.execute("SELECT value FROM settings WHERE key='label_rules'").fetchone()
+    return clean_rules(json.loads(r["value"])) if r else [dict(x) for x in DEFAULT_LABEL_RULES]
+
+
 def attach_images(con, cfg):
-    """Übernimmt das aktuelle Katalogbild (Hersteller + Artikel) in die eingesetzten Geräte."""
+    """Übernimmt das aktuelle Katalogbild (Hersteller + Artikel) in die eingesetzten Geräte
+    und hängt die Farbregeln für Beschriftungen an (werden nicht mitgespeichert)."""
+    cfg["label_rules"] = label_rules(con)
     cat = {(r["manufacturer"], r["article"]): r for r in con.execute("SELECT manufacturer, article, image, data FROM catalog WHERE kind='device'")}
     for it in cfg.get("items", []):
         r = cat.get((it["dev"].get("manufacturer"), it["dev"].get("article")))
@@ -225,7 +232,7 @@ def to_pdf(cfg, name, profile_name, media_dir, lang="de", parts=("overview", "de
 
 # ------------------------------------------------------------------ Etiketten (Beschriftungsstreifen, Maßstab 1:1)
 LABEL_DEFAULTS = dict(height=25.0, module=17.5, font=3.0, tag=True, function=True, room=True, rating=False, phase=True,
-                      frame="solid", orient="auto", bold_tag=True, upper=False, terminals=False, gap=6.0)
+                      frame="solid", orient="auto", bold_tag=True, upper=False, terminals=False, gap=6.0, colors=True)
 
 
 def label_opts(raw):
@@ -254,7 +261,7 @@ def _wrap_w(text, width, size):
     return textwrap.wrap(text, n, break_long_words=True) or [""]
 
 
-def _label_cell(it, x, y, w, h, o):
+def _label_cell(it, x, y, w, h, o, rules=None):
     d = it["dev"]
     cat = d.get("category")
     if cat == "blank" or (cat in ("terminal", "hlak") and not o["terminals"]):
@@ -262,7 +269,7 @@ def _label_cell(it, x, y, w, h, o):
     s = []
     frame = {"solid": 'stroke="#000" stroke-width="0.2"', "dashed": 'stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 0.8"',
              "thick": 'stroke="#000" stroke-width="0.6"', "none": 'stroke="none"'}.get(o["frame"], 'stroke="#000" stroke-width="0.2"')
-    bg, fg = LABEL_COL.get(it.get("label_color") or "", ("#fff", "#000"))
+    bg, fg = label_colors(it, rules) if o["colors"] else ("#fff", "#000")
     s.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="{bg}" {frame}/>')
     top = 0.0
     if o["phase"] and it.get("phase") in PHASE_COLOR:
@@ -317,13 +324,14 @@ def _label_cell(it, x, y, w, h, o):
 def label_pages(cfg, name, raw_opts=None, lang="de"):
     """Liefert A4-Querformat-Seiten (SVG, 1 Einheit = 1 mm) mit einem Streifen je belegter Reihe."""
     o = label_opts(raw_opts)
+    rules = cfg.get("label_rules")
     g = layout(cfg)
     k = o["module"] / TE
     pw, ph, mx, top, bottom = 297.0, 210.0, 12.0, 24.0, 14.0
     strips = []
     for r in g["rows"]:
         cells = [(c["item"], c["w"] * k) for c in r["items"]]
-        if not any(_label_cell(it, 0, 0, w, o["height"], o) for it, w in cells):
+        if not any(_label_cell(it, 0, 0, w, o["height"], o, rules) for it, w in cells):
             continue
         part, used, n = [], 0.0, 0
         for it, w in cells:
@@ -341,7 +349,7 @@ def label_pages(cfg, name, raw_opts=None, lang="de"):
         body.append(f'<text x="{mx:.2f}" y="{y+o["height"]/2+1:.2f}" font-size="2.6" fill="#888">{tr("row", lang)[0]}{row}{"abcdef"[n] if n else ""}</text>')
         x = mx + 10
         for it, w in part:
-            body.append(_label_cell(it, x, y, w, o["height"], o))
+            body.append(_label_cell(it, x, y, w, o["height"], o, rules))
             x += w
         y += o["height"] + o["gap"]
     if body or not pages:
