@@ -350,7 +350,8 @@ function wireCanvas() {
     if (pn && !g) { ed.selPen = pn.dataset.pen; ed.sel = null; ed.selRow = null; ed.tab = 'dev'; markSel(); drawInspector(); return; }
     ed.selPen = null;
     if (g) { drag = { id: g.dataset.id, g, start: svgPoint(ev), moved: false }; ed.sel = g.dataset.id; ed.selRow = null; ed.tab = 'dev'; markSel(); drawInspector(); cv.setPointerCapture(ev.pointerId); return; }
-    const r = ev.target.closest('.rowhit');
+    // Klickfläche der Reihe oder alles, was zur Reihe gehört (Hutschiene, Teilung, Beschriftung)
+    const r = ev.target.closest('.rowhit') || ev.target.closest('.row');
     if (r) { ed.selRow = +r.dataset.row; ed.sel = null; markSel(); drawInspector(); }
   };
   cv.onpointermove = ev => {
@@ -428,7 +429,7 @@ function drawInspector() {
     }
     if (!it) {
       el.innerHTML = ed.selRow != null
-        ? `<div class="info">${t('<b>Reihe {n}</b> ist als Ziel gewählt ({u} von {w} TE belegt). Ein Klick auf ein Gerät im Katalog links setzt es hier ein.', { n: ed.selRow + 1, u: num(rowUsed(ed.selRow) / TE), w: rowWidth() / TE })}</div>`
+        ? `<div class="info">${t('<b>Reihe {n}</b> ist als Ziel gewählt ({u} von {w} TE belegt). Ein Klick auf ein Gerät im Katalog links setzt es hier ein.', { n: ed.selRow + 1, u: num(Math.round(rowUsed(ed.selRow) / TE * 10) / 10), w: rowWidth() / TE })}</div>`
         : `<div class="info">${t('Klicke links auf ein Gerät, um es einzusetzen. Mit einem Klick auf eine Hutschiene legst du die Zielreihe fest. Geräte lassen sich mit der Maus verschieben, auch zwischen Reihen.')}</div>`;
       return;
     }
