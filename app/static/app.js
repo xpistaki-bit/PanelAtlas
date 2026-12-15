@@ -53,6 +53,13 @@ function dialog(title, html, { ok = t('Speichern'), onOk, onOpen, wide } = {}) {
   });
 }
 const fd = f => Object.fromEntries(new FormData(f).entries());
+/* Profilbild oder Initialen auf farbigem Kreis */
+function avatar(p, size = '') {
+  if (p.avatar) return `<img class="avatar ${size}" src="/media/${h(p.avatar)}" alt="">`;
+  const ini = String(p.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+  let n = 0; for (const ch of String(p.name || '')) n = (n * 31 + ch.charCodeAt(0)) % 360;
+  return `<span class="avatar ${size}" style="background:hsl(${n} 45% 42%)" aria-hidden="true">${h(ini)}</span>`;
+}
 function crumbs(parts) { $('#crumbs').innerHTML = parts.map(([txt, href]) => href ? `<a href="${href}">${h(txt)}</a>` : h(txt)).join(' › '); }
 function teStr(mm) { const n = mm / TE; return Math.abs(n * 2 - Math.round(n * 2)) < 0.02 ? num(Math.round(n * 2) / 2) + ' ' + t('TE') : num(mm) + ' mm'; }
 let META = { version: '', repo: 'https://github.com/xpistaki-bit/PanelAtlas' };
@@ -85,8 +92,10 @@ async function needLogin(msg) {
   const p = location.hash.replace(/^#\/?/, '').split('/');
   const pid = p[0] === 'p' ? +p[1] : null;
   app.innerHTML = `<div class="page"><h1>${t('Geschützt')}</h1><p class="sub">${h(msg)}</p><div class="row"><button class="pri" id="lg">${t('Anmelden')}</button><a class="btn" href="#/">${t('Zur Übersicht')}</a></div></div>`;
+  let who = '';
+  if (pid) { try { const pr = (await api('GET', '/api/profiles')).find(x => x.id === pid); if (pr) who = `<div class="who">${avatar(pr, 'lg')}<b>${h(pr.name)}</b></div>`; } catch (e) { /* ohne Bild */ } }
   $('#lg').onclick = async () => {
-    const ok = await dialog(admin ? t('Admin-Anmeldung') : t('Profil entsperren'), `<label>${t('Passwort')}</label><input type="password" name="password" required>`, {
+    const ok = await dialog(admin ? t('Admin-Anmeldung') : t('Profil entsperren'), `${who}<label>${t('Passwort')}</label><input type="password" name="password" required>`, {
       ok: t('Anmelden'), onOk: async f => {
         if (admin) await api('POST', '/api/admin/login', fd(f));
         else if (pid) await api('POST', `/api/profiles/${pid}/login`, fd(f));
@@ -110,14 +119,21 @@ async function viewProfiles() {
   app.innerHTML = `<div class="hero"><div class="herotext"><img src="/logo.svg" alt="" width="64" height="64"><div><h1>PanelAtlas</h1>
     <p>${t('Stromkreisverteiler maßhaltig dokumentieren, beschriften und drucken.')}</p></div></div>
     <div class="heropanel"><h2>${t('Profile')}</h2>
-    <div class="cards">${list.map(p => `<button class="card" data-id="${p.id}"><b>${p.locked ? '🔒 ' : ''}${h(p.name)}</b><small>${p.configs === 1 ? t('1 Konfiguration') : t('{n} Konfigurationen', { n: p.configs })}</small></button>`).join('')}
+    <div class="cards">${list.map(p => `<button class="card pcard" data-id="${p.id}">${avatar(p)}<span><b>${p.locked ? '🔒 ' : ''}${h(p.name)}</b><small>${p.configs === 1 ? t('1 Konfiguration') : t('{n} Konfigurationen', { n: p.configs })}</small></span></button>`).join('')}
     <button class="card new" id="newp">${t('+ Neues Profil')}</button></div>
     <p class="hint">${t('Ein Profil bündelt Verteiler-Konfigurationen, zum Beispiel pro Haus oder Kunde. Ein Passwort ist optional.')}</p></div></div>
     <footer class="herofoot">PanelAtlas ${META.version ? 'v' + h(META.version) : ''} · <a href="${h(META.repo)}" target="_blank" rel="noopener">${ghIcon} ${h(META.repo.replace(/^https?:\/\//, ''))}</a></footer>`;
   $$('.card[data-id]').forEach(b => b.onclick = () => location.hash = '#/p/' + b.dataset.id);
   $('#newp').onclick = async () => {
-    const r = await dialog(t('Neues Profil'), `<label>${t('Name')}</label><input name="name" required placeholder="${t('z. B. Zuhause')}"><label>${t('Passwort (optional)')}</label><input name="password" type="password" autocomplete="new-password"><div class="info">${t('Mit Passwort sind die Konfigurationen dieses Profils erst nach Anmeldung sichtbar und änderbar.')}</div>`,
-      { ok: t('Anlegen'), onOk: f => api('POST', '/api/profiles', fd(f)) });
+    const r = await dialog(t('Neues Profil'), `<label>${t('Name')}</label><input name="name" required placeholder="${t('z. B. Zuhause')}"><label>${t('Passwort (optional)')}</label><input name="password" type="password" autocomplete="new-password"><div class="info">${t('Mit Passwort sind die Konfigurationen dieses Profils erst nach Anmeldung sichtbar und änderbar.')}</div>
+      <label>${t('Profilbild (optional)')}</label><input type="file" id="pav" accept="image/*">`,
+      { ok: t('Anlegen'), onOk: async f => {
+        const v = fd(f); delete v.pav;
+        const res = await api('POST', '/api/profiles', { name: v.name, password: v.password });
+        const file = $('#pav', f).files[0];
+        if (file) { const d = new FormData(); d.append('file', file); try { await api('POST', `/api/profiles/${res.id}/avatar`, d, true); } catch (e) { toast(e.message, true); } }
+        return res;
+      } });
     if (r) location.hash = '#/p/' + r.id;
   };
 }
@@ -125,7 +141,7 @@ async function viewProfiles() {
 async function viewProfile(pid) {
   const { profile, configs } = await api('GET', `/api/profiles/${pid}/configs`);
   crumbs([[profile.name]]);
-  app.innerHTML = `<div class="page"><div class="row"><h1>${h(profile.name)}</h1><span class="grow"></span>
+  app.innerHTML = `<div class="page"><div class="row">${avatar(profile, 'lg')}<h1>${h(profile.name)}</h1><span class="grow"></span>
     <button id="pset">${t('Profil bearbeiten')}</button><button class="pri" id="newc">${t('+ Neue Konfiguration')}</button></div>
   <p class="sub">${profile.locked ? '🔒 ' + t('Passwortgeschützt') : t('Ohne Passwort')}</p>
   ${configs.length ? `<table><tr><th>${t('Name')}</th><th>${t('Ort')}</th><th>${t('Schrank')}</th><th>${t('Belegung')}</th><th>${t('Geändert')}</th><th></th></tr>${configs.map(c => `
@@ -142,10 +158,19 @@ async function viewProfile(pid) {
   });
   $('#pset').onclick = async () => {
     const r = await dialog(t('Profil bearbeiten'), `<label>${t('Name')}</label><input name="name" value="${h(profile.name)}" required>
+      <label>${t('Profilbild')}</label><div class="row" id="avrow">${avatar(profile, 'lg')}<input type="file" id="pav" accept="image/*" style="flex:1">${profile.avatar ? `<button type="button" class="sm danger" id="pavdel">${t('Bild entfernen')}</button>` : ''}</div>
       <label>${t('Passwort')}</label><select name="pwmode"><option value="keep">${t('unverändert lassen')}</option><option value="set">${t('neu setzen')}</option>${profile.locked ? `<option value="clear">${t('entfernen')}</option>` : ''}</select>
       <input name="password" type="password" placeholder="${t('Neues Passwort')}" style="margin-top:6px" autocomplete="new-password">
       <p style="margin-top:16px"><button type="button" class="danger" id="delp">${t('Profil mit allen Konfigurationen löschen')}</button></p>`, {
-      onOpen: f => $('#delp', f).onclick = async () => { if (confirm(t('Profil „{n}“ wirklich mit allen Konfigurationen löschen?', { n: profile.name }))) { await api('DELETE', '/api/profiles/' + pid); $('#dlg').close(); location.hash = '#/'; } },
+      onOpen: f => {
+        $('#pav', f).onchange = async ev => {
+          const file = ev.target.files[0]; if (!file) return;
+          const d = new FormData(); d.append('file', file);
+          try { const x = await api('POST', `/api/profiles/${pid}/avatar`, d, true); profile.avatar = x.avatar; $('.avatar', f).outerHTML = avatar(profile, 'lg'); toast(t('Bild gespeichert')); } catch (e) { toast(e.message, true); }
+        };
+        if ($('#pavdel', f)) $('#pavdel', f).onclick = async () => { await api('DELETE', `/api/profiles/${pid}/avatar`); profile.avatar = null; $('.avatar', f).outerHTML = avatar(profile, 'lg'); $('#pavdel', f).remove(); };
+        $('#delp', f).onclick = async () => { if (confirm(t('Profil „{n}“ wirklich mit allen Konfigurationen löschen?', { n: profile.name }))) { await api('DELETE', '/api/profiles/' + pid); $('#dlg').close(); location.hash = '#/'; } };
+      },
       onOk: async f => {
         const v = fd(f), body = { name: v.name };
         if (v.pwmode === 'set') { if (!v.password) throw new Error(t('Bitte ein Passwort eingeben')); body.password = v.password; }
@@ -153,7 +178,7 @@ async function viewProfile(pid) {
         await api('PUT', '/api/profiles/' + pid, body);
       }
     });
-    if (r) route();
+    route();
   };
 }
 
@@ -198,7 +223,7 @@ async function viewEditor(cid) {
       <div class="legend"><span class="w p1">${t('1-polig')}</span><span class="w p2">${t('2-polig')}</span><span class="w p3">${t('3-polig')}</span><span class="w p4">${t('4-polig')}</span></div></div>
       <div class="body" style="padding:0"><ul class="pal" id="pal"></ul></div></aside>
    <section class="stage"><div class="tools"><input class="name" id="cname" value="${h(c.name)}" aria-label="${t('Name der Konfiguration')}">
-      <span class="save" id="save">${t('gespeichert')}</span><span class="grow"></span>
+      <span class="save" id="save">${t('gespeichert')}</span><span class="overwarn" id="overwarn" hidden title="${t('Mehr Geräte als Platz auf der Hutschiene')}"></span><span class="grow"></span>
       <button class="sm" id="zo" title="${t('Verkleinern')}">−</button><button class="sm" id="zf">${t('Einpassen')}</button><button class="sm" id="zi" title="${t('Vergrößern')}">+</button>
       <button class="sm" id="bpdf">${t('Drucken / PDF')}</button><button class="sm" id="blabel">${t('Etiketten')}</button>
       <a class="btn sm" href="${q(`/api/configs/${cid}/csv`)}">CSV</a><a class="btn sm" href="${q(`/api/configs/${cid}/csv?light=1`)}" title="${t('Nur Reihe, Position, Funktion, Raum')}">CSV light</a></div>
@@ -213,7 +238,7 @@ async function viewEditor(cid) {
   $('#zo').onclick = () => { ed.zoom /= 1.25; applyZoom(); };
   $('#zf').onclick = () => { ed.zoom = null; applyZoom(); };
   $('#blabel').onclick = labelDialog; $('#bpdf').onclick = pdfDialog;
-  drawPalette(); drawSvg(c.svg); drawInspector(); wireCanvas();
+  drawPalette(); drawSvg(c.svg); drawInspector(); wireCanvas(); drawOverWarn();
 }
 function drawPalette() {
   const m = $('#pman').value, c = $('#pcat').value, words = $('#psearch').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -242,14 +267,42 @@ function nextTag(cat) {
   return pre + ((nums.length ? Math.max(...nums) : 0) + 1);
 }
 function addDevice(d) {
+  const before = roomSnapshot();
   let row = ed.selRow ?? (ed.sel ? ed.cfg.items.find(i => i.id === ed.sel)?.row : null);
   if (row == null) { row = 0; for (let r = 0; r < rowCount(); r++) if (rowUsed(r) + d.width_mm <= rowWidth() + 0.01) { row = r; break; } }
   const { id, kind, custom, ...dev } = d;
   const it = { id: Math.random().toString(36).slice(2, 12), row, dev, tag: nextTag(d.category), function: '', room: '', phase: '', rcd_id: '', note: '' };
   if (d.category === 'ls') { const rc = [...ed.cfg.items].reverse().find(i => i.row === row && i.dev.category === 'rcd'); if (rc) it.rcd_id = rc.id; autoPhase(it); }
   ed.cfg.items.push(it); ed.selPen = null; ed.sel = it.id; ed.tab = 'dev';
-  if (rowUsed(row) > rowWidth() + 0.01) toast(t('Reihe {n} ist damit überbelegt', { n: row + 1 }), true);
+  roomCheck(before);
+}
+/* Platzprüfung: vor einer Änderung roomSnapshot(), danach roomCheck(). Wird eine Reihe dadurch (weiter) überbelegt,
+   fragt ein Dialog nach; „Abbrechen“ nimmt die Änderung zurück. Speichert und zeichnet in jedem Fall neu. */
+const usedAll = () => Array.from({ length: rowCount() }, (_, r) => rowUsed(r));
+const overRows = () => usedAll().map((u, r) => [u, r]).filter(([u]) => u > rowWidth() + 0.01).map(([, r]) => r);
+function roomSnapshot(fresh) {
+  return { used: fresh ? [] : usedAll(), snap: JSON.stringify({ items: ed.cfg.items, enclosure: ed.cfg.enclosure }), sel: ed.sel };
+}
+async function roomCheck(before) {
+  const bad = usedAll().map((u, r) => [u, r]).filter(([u, r]) => u > rowWidth() + 0.01 && u > (before.used[r] ?? 0) + 0.01).map(([, r]) => r);
+  if (bad.length) {
+    const r1 = v => num(Math.round(v / TE * 10) / 10);
+    const lines = bad.map(r => `<li>${t('Reihe {n}: {u} von {w} TE belegt, {x} TE zu viel', { n: r + 1, u: r1(rowUsed(r)), w: r1(rowWidth()), x: r1(rowUsed(r) - rowWidth()) })}</li>`).join('');
+    save(); // Überbelegung schon in der Ansicht zeigen, während der Dialog offen ist
+    const keep = await dialog(t('Platz reicht nicht'), `<div class="warnbox"><b>⚠ ${t('Die Geräte passen nicht auf die Hutschiene.')}</b><ul>${lines}</ul>${t('Im Schrank ist dafür kein Platz. Behalte die Belegung nur, wenn du das bewusst so dokumentieren willst (z. B. Planung oder Bestand mit Mängeln).')}</div>`,
+      { ok: t('Trotzdem behalten') });
+    if (!keep) {
+      const o = JSON.parse(before.snap); ed.cfg.items = o.items; ed.cfg.enclosure = o.enclosure; ed.sel = before.sel;
+      toast(t('Änderung zurückgenommen'));
+    }
+  }
   save(); drawInspector();
+}
+function drawOverWarn() {
+  const el = $('#overwarn'); if (!el) return;
+  const bad = overRows();
+  el.hidden = !bad.length;
+  el.textContent = bad.length ? '⚠ ' + (bad.length === 1 ? t('Reihe {n} überbelegt', { n: bad[0] + 1 }) : t('Reihen {n} überbelegt', { n: bad.map(r => r + 1).join(', ') })) : '';
 }
 let saveT = null, saveSeq = 0;
 function save(delay = 0) {
@@ -260,7 +313,7 @@ function save(delay = 0) {
     try {
       const r = await api('PUT', '/api/configs/' + ed.id, { name: ed.name, data: ed.cfg });
       if (seq !== saveSeq) return;
-      ed.checks = r.checks; ed.stats = r.stats; drawSvg(r.svg);
+      ed.checks = r.checks; ed.stats = r.stats; drawSvg(r.svg); drawOverWarn();
       if (ed.tab !== 'dev' || !$('#insp').contains(document.activeElement)) drawInspector(); else updateTabCounts();
       $('#save').textContent = t('gespeichert');
     } catch (e) { $('#save').textContent = t('nicht gespeichert'); toast(e.message, true); }
@@ -316,11 +369,12 @@ function wireCanvas() {
   };
 }
 function moveItem(id, row, k) {
+  const before = roomSnapshot();
   const items = ed.cfg.items, it = items.find(i => i.id === id);
   items.splice(items.indexOf(it), 1); it.row = row;
   const inRow = items.filter(i => i.row === row);
   if (k >= inRow.length) items.push(it); else items.splice(items.indexOf(inRow[k]), 0, it);
-  save();
+  roomCheck(before);
 }
 function shift(id, dir) {
   const it = ed.cfg.items.find(i => i.id === id), inRow = ed.cfg.items.filter(i => i.row === it.row), k = inRow.indexOf(it) + dir;
@@ -348,8 +402,9 @@ function updateTabCounts() {
   $$('.tabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === ed.tab); if (b.dataset.tab === 'chk') b.innerHTML = t('Prüfung') + (open ? ` <span class="badge ${ed.checks.some(c => !c.ignored && c.level === 'error') ? 'err' : 'warn'}">${open}</span>` : ' <span class="badge ok">✓</span>'); });
 }
 const MARKS = { red: '#ff1744', yellow: '#ffea00', magenta: '#ff00e5', cyan: '#00e5ff' };
-const LCOLS = { yellow: '#fff176', orange: '#ffb74d', red: '#e53935', pink: '#f48fb1', purple: '#8e44ad', blue: '#1e88e5', lightblue: '#90caf9', cyan: '#4dd0e1', green: '#43a047', lime: '#dce775', brown: '#8d6e63', grey: '#cfd8dc' };
-const swatches = (attr, map, cur) => `<div class="sw"><button type="button" class="swb none ${!cur ? 'on' : ''}" ${attr}="" title="${t('keine')}">×</button>${Object.entries(map).map(([k, c]) => `<button type="button" class="swb ${cur === k ? 'on' : ''}" ${attr}="${k}" style="background:${c}" title="${k}"></button>`).join('')}</div>`;
+const LCOLS = { yellow: '#fff176', orange: '#ffb74d', red: '#e53935', pink: '#f48fb1', purple: '#8e44ad', blue: '#1e88e5', lightblue: '#90caf9', cyan: '#4dd0e1', green: '#43a047', lime: '#dce775', brown: '#8d6e63', grey: '#cfd8dc', white: '#ffffff' };
+const isHex = c => /^#[0-9a-f]{6}$/i.test(c || '');
+const swatches = (attr, map, cur, custom) => `<div class="sw"><button type="button" class="swb none ${!cur ? 'on' : ''}" ${attr}="" title="${t(custom ? 'keine (Farbregel gilt)' : 'keine')}">×</button>${Object.entries(map).map(([k, c]) => `<button type="button" class="swb ${cur === k ? 'on' : ''}" ${attr}="${k}" style="background:${c}" title="${k}"></button>`).join('')}${custom ? `<label class="swb pick ${isHex(cur) ? 'on' : ''}" title="${t('eigene Farbe')}" style="${isHex(cur) ? 'background:' + cur : ''}"><input type="color" ${attr}-custom value="${isHex(cur) ? cur : '#7e57c2'}"></label>` : ''}</div>`;
 function autoPhase(it) {
   const rc = ed.cfg.items.find(i => i.id === it.rcd_id);
   if (!rc || (rc.dev.poles || 2) < 3 || rc.auto_phase === false) return;
@@ -388,14 +443,16 @@ function drawInspector() {
       ${prot ? `<label>${t('Angeschlossene Leiter am Abgang')}</label><select data-f="wires"><option value="1" ${it.wires !== '2' ? 'selected' : ''}>${t('1 Leiter (Standard)')}</option><option value="2" ${it.wires === '2' ? 'selected' : ''}>${t('2 Leiter – mit Markierung „2×“')}</option></select>` : ''}
       ${d.category === 'rcd' && (d.poles || 2) >= 3 ? `<label class="chk" style="margin-top:10px"><input type="checkbox" id="autoph" ${it.auto_phase !== false ? 'checked' : ''}> ${t('Nachfolgende Sicherungen automatisch auf L1, L2, L3 verteilen')}</label>` : ''}
       <label>${t('Markierung (Signalfarbe)')}</label>${swatches('data-mark', MARKS, it.mark)}
-      <label>${t('Farbe der Beschriftung')}</label>${swatches('data-lcol', LCOLS, it.label_color)}
+      <label>${t('Farbe der Beschriftung')}</label>${swatches('data-lcol', LCOLS, it.label_color, true)}
+      <div class="sub" style="margin:4px 0 0;font-size:12px">${t('Ohne eigene Farbe gilt die Farbregel zur Funktion (einstellbar unter „Etiketten“). Weiß übersteuert die Regel.')}</div>
       <label>${t('Notiz')}</label><textarea data-f="note" rows="2">${h(it.note)}</textarea>
       <div class="two"><div><label>${t('Breite mm')}</label><input type="number" step="0.1" min="1" data-d="width_mm" value="${d.width_mm}"></div><div><label>${t('Höhe mm')}</label><input type="number" step="0.1" min="1" data-d="height_mm" value="${d.height_mm}"></div></div>
       <div class="row" style="margin-top:14px"><button class="sm" id="il" title="${t('nach links')}">←</button><button class="sm" id="ir" title="${t('nach rechts')}">→</button><button class="sm" id="idup">${t('Duplizieren')}</button><span class="grow"></span><button class="sm danger" id="idel">${t('Entfernen')}</button></div>`;
     $$('[data-f]', el).forEach(i => i.oninput = () => { it[i.dataset.f] = i.value; save(i.tagName === 'SELECT' ? 0 : 350); });
-    $$('[data-d]', el).forEach(i => i.onchange = () => { const v = parseFloat(i.value); if (v > 0) { d[i.dataset.d] = v; save(); } });
+    $$('[data-d]', el).forEach(i => i.onchange = () => { const v = parseFloat(i.value); if (v > 0) { const before = roomSnapshot(); d[i.dataset.d] = v; roomCheck(before); } });
     $$('[data-mark]', el).forEach(b => b.onclick = () => { it.mark = b.dataset.mark; save(); drawInspector(); });
     $$('[data-lcol]', el).forEach(b => b.onclick = () => { it.label_color = b.dataset.lcol; save(); drawInspector(); });
+    $$('[data-lcol-custom]', el).forEach(i => i.onchange = () => { it.label_color = i.value; save(); drawInspector(); });
     if ($('#autoph')) $('#autoph').onchange = ev => {
       it.auto_phase = ev.target.checked;
       if (ev.target.checked) cfg.items.filter(i => i.rcd_id === it.id && !i.phase).forEach(autoPhase);
@@ -406,7 +463,8 @@ function drawInspector() {
     $('#idup').onclick = () => {
       const c = JSON.parse(JSON.stringify(it)); c.id = Math.random().toString(36).slice(2, 12); c.tag = nextTag(d.category); c.function = ''; c.room = ''; c.mark = '';
       if (c.rcd_id && c.phase) autoPhase(c);
-      cfg.items.splice(cfg.items.indexOf(it) + 1, 0, c); ed.sel = c.id; save(); drawInspector();
+      const before = roomSnapshot();
+      cfg.items.splice(cfg.items.indexOf(it) + 1, 0, c); ed.sel = c.id; roomCheck(before);
     };
   } else if (ed.tab === 'chk') {
     const lvl = { error: t('Fehler'), warn: t('Warnung'), info: t('Hinweis') };
@@ -441,6 +499,7 @@ function drawInspector() {
     $('#xfer').onclick = transferDialog;
     $('#chg').onclick = async () => {
       const encs = (await catalog()).filter(x => x.kind === 'enclosure');
+      const before = roomSnapshot(true);
       const ok = await dialog(t('Schrank wechseln'), enclosurePicker(encs) + `<div class="info">${t('Die Bestückung bleibt erhalten. Geräte aus Reihen, die es im neuen Schrank nicht gibt, wandern in die letzte Reihe.')}</div>`, {
         ok: t('Übernehmen'), onOpen: f => wirePicker(f, encs), onOk: f => {
           const n = encs.find(x => x.id == fd(f).enclosure_id); if (!n) throw new Error(t('Bitte einen Schrank auswählen'));
@@ -448,7 +507,7 @@ function drawInspector() {
           const max = enc.rows * (enc.fields || 1) - 1; cfg.items.forEach(i => { if (i.row > max) i.row = max; });
         }
       });
-      if (ok) { ed.zoom = null; save(); }
+      if (ok) { ed.zoom = null; roomCheck(before); }
     };
   }
 }
@@ -477,7 +536,7 @@ async function transferDialog() {
   for (const p of profs) { const r = await api('GET', `/api/profiles/${p.id}/configs`); groups.push([p.name, r.configs.filter(c => c.id !== ed.id)]); }
   if (!groups.some(g => g[1].length)) { toast(t('Es gibt keine andere Konfiguration, aus der übernommen werden könnte.'), true); return; }
   let src = null;
-  const rows = rowCount();
+  const rows = rowCount(), before = roomSnapshot();
   const ok = await dialog(t('Bestückung aus anderer Konfiguration übernehmen'), `<label>${t('Quelle')}</label><select name="src"><option value="">${t('– bitte wählen –')}</option>${groups.map(([n, cs]) => cs.length ? `<optgroup label="${h(n)}">${cs.map(c => `<option value="${c.id}">${h(c.name)} (${h(c.enclosure)})</option>`).join('')}</optgroup>` : '').join('')}</select>
     <label>${t('Reihen der Quelle')}</label><div id="xrows" class="info">${t('Zuerst die Quelle wählen.')}</div>
     <div class="two"><div><label>${t('Ziel')}</label><select name="target"><option value="same">${t('gleiche Reihennummer')}</option>${Array.from({ length: rows }, (_, i) => `<option value="${i}">${t('ab Reihe {n}', { n: i + 1 })}</option>`).join('')}</select></div>
@@ -515,7 +574,7 @@ async function transferDialog() {
       return { n: fresh.length, skipped: pick.length - targets.length };
     }
   });
-  if (ok) { ed.sel = null; save(); toast(t('{n} Geräte übernommen', { n: ok.n }) + (ok.skipped ? ' · ' + t('{n} Reihen ausgelassen', { n: ok.skipped }) : '')); }
+  if (ok) { ed.sel = null; toast(t('{n} Geräte übernommen', { n: ok.n }) + (ok.skipped ? ' · ' + t('{n} Reihen ausgelassen', { n: ok.skipped }) : '')); roomCheck(before); }
 }
 async function labelDialog() {
   const first = await api('GET', `/api/configs/${ed.id}/labels`);
@@ -530,6 +589,10 @@ async function labelDialog() {
       <div><label>${t('Schnittrahmen')}</label>${sel('frame', [['solid', t('Linie')], ['dashed', t('gestrichelt')], ['thick', t('dick')], ['none', t('ohne')]])}</div>
       <div><label>${t('Abstand der Streifen mm')}</label><input type="number" name="gap" min="0" max="30" step="1" value="${o.gap}"></div></div>
       <h2>${t('Inhalt')}</h2>${chk('tag', t('Kennzeichnung'))}${chk('function', t('Funktion'))}${chk('room', t('Raum'))}${chk('rating', t('Nennstrom (z. B. B16)'))}${chk('phase', t('Außenleiter als Farbbalken'))}${chk('bold_tag', t('Kennzeichnung fett'))}${chk('upper', t('Großbuchstaben'))}${chk('terminals', t('Auch Klemmen beschriften'))}
+      <h2>${t('Farben nach Funktion')}</h2>${chk('colors', t('Etiketten farbig drucken'))}
+      <div id="lrules"></div>
+      <div class="row" style="margin-top:6px"><button type="button" class="sm" id="lradd">${t('+ Farbregel')}</button><button type="button" class="sm" id="lrdef">${t('Beispielregeln')}</button></div>
+      <div class="info">${t('Enthält die Funktion eines Geräts eines der Stichwörter (durch Komma getrennt), bekommt sein Etikett diese Farbe, z. B. Rollläden grün, Steckdosen blau. Eine am Gerät gewählte Farbe hat Vorrang. Die Regeln gelten für alle Konfigurationen und auch für die Ansicht und den Ausdruck.')}</div>
       <div class="info">${t('Ein Streifen je belegter Reihe, Zellen so breit wie die Geräte. Mit 100 % drucken (nicht „an Seite anpassen“), am besten auf selbstklebendes A4-Papier. Der 100-mm-Balken auf dem Ausdruck dient zur Kontrolle.')}</div>
     </div><div><div class="lblprev" id="lprev"></div><div class="row" style="margin-top:8px"><span id="lpages" class="sub" style="margin:0"></span><span class="grow"></span><a class="btn pri" id="lpdf" target="_blank">${t('PDF öffnen (1:1)')}</a></div></div></div>`, {
     ok: '', wide: true, onOpen: f => {
@@ -543,6 +606,24 @@ async function labelDialog() {
         if (persist) { ed.cfg.labels = r.options; save(); }
       };
       $$('input,select', f).forEach(i => i.onchange = () => upd(true).catch(e => toast(e.message, true)));
+      // Farbregeln: werden global gespeichert, danach Vorschau und Editor-Ansicht neu laden
+      let rules = [], defaults = [];
+      const drawRules = () => {
+        $('#lrules', f).innerHTML = rules.map((r, i) => `<div class="lrule" data-i="${i}"><input type="color" data-rc value="${h(r.color)}" aria-label="${t('Farbe')}"><input data-rm value="${h(r.match)}" placeholder="${t('z. B. Rollladen, Jalousie')}" aria-label="${t('Stichwörter')}"><button type="button" class="sm" data-rx title="${t('Entfernen')}">×</button></div>`).join('') || `<p class="sub" style="margin:4px 0">${t('Keine Farbregeln.')}</p>`;
+        $$('.lrule', f).forEach(row => {
+          const i = +row.dataset.i;
+          $('[data-rc]', row).onchange = ev => { ev.stopPropagation(); rules[i].color = ev.target.value; storeRules(); };
+          $('[data-rm]', row).onchange = ev => { ev.stopPropagation(); rules[i].match = ev.target.value; storeRules(); };
+          $('[data-rx]', row).onclick = () => { rules.splice(i, 1); drawRules(); storeRules(); };
+        });
+      };
+      const storeRules = async () => {
+        try { rules = (await api('PUT', '/api/label-rules', { rules: rules.filter(r => r.match.trim()) })).rules.concat(rules.filter(r => !r.match.trim())); await upd(false); save(); }
+        catch (e) { toast(e.message, true); }
+      };
+      $('#lradd', f).onclick = () => { rules.push({ match: '', color: '#43a047' }); drawRules(); $('.lrule:last-child [data-rm]', f).focus(); };
+      $('#lrdef', f).onclick = () => { const have = new Set(rules.map(r => r.match)); rules.push(...defaults.filter(d => !have.has(d.match)).map(d => ({ ...d }))); drawRules(); storeRules(); };
+      api('GET', '/api/label-rules').then(r => { rules = r.rules; defaults = r.defaults; drawRules(); });
       upd(false);
     }
   });
@@ -703,16 +784,29 @@ async function editCatalog(x, kind) {
 async function viewSettings() {
   crumbs([[t('Einstellungen')]]);
   const [st, b] = await Promise.all([api('GET', '/api/state'), api('GET', '/api/backup')]);
-  const s = b.settings;
-  const tHtml = (x, i) => `<tr data-i="${i}"><td><select data-k="type"><option value="local" ${x.type === 'local' ? 'selected' : ''}>${t('Ordner / NAS')}</option><option value="webdav" ${x.type === 'webdav' ? 'selected' : ''}>WebDAV</option><option value="rclone" ${x.type === 'rclone' ? 'selected' : ''}>rclone</option></select></td>
+  const s = b.settings, CLOUD = { gdrive: 'Google Drive', onedrive: 'OneDrive' };
+  const tHtml = (x, i) => CLOUD[x.type] ? `<tr data-i="${i}"><td><b>${CLOUD[x.type]}</b><input type="hidden" data-k="type" value="${x.type}"><input type="hidden" data-k="id" value="${h(x.id)}"></td>
+    <td>${x.connected ? `<span class="badge ok">${t('verbunden')}</span> ${h(x.account || '')}` : `<span class="badge err">${t('nicht verbunden')}</span>`} <button class="sm" data-recon="${i}">${x.connected ? t('Neu verbinden') : t('Verbinden')}</button>
+      <div class="two" style="margin-top:6px"><div><label style="margin:0">${t('Ordner')}</label><input data-k="folder" value="${h(x.folder || 'PanelAtlas')}" placeholder="PanelAtlas"></div><div></div></div></td>
+    <td class="act"><button class="sm danger" data-rm="${i}">${t('Entfernen')}</button></td></tr>`
+    : `<tr data-i="${i}"><td><select data-k="type"><option value="local" ${x.type === 'local' ? 'selected' : ''}>${t('Ordner / NAS')}</option><option value="webdav" ${x.type === 'webdav' ? 'selected' : ''}>WebDAV</option><option value="rclone" ${x.type === 'rclone' ? 'selected' : ''}>rclone</option></select></td>
     <td>${x.type === 'local' ? `<input data-k="path" value="${h(x.path || '')}" placeholder="/mnt/nas/verteiler">`
       : x.type === 'webdav' ? `<input data-k="url" value="${h(x.url || '')}" placeholder="https://cloud.example.de/remote.php/dav/files/NAME/Verteiler"><div class="two" style="margin-top:6px"><input data-k="user" value="${h(x.user || '')}" placeholder="${t('Benutzer')}"><input data-k="password" type="password" value="${h(x.password || '')}" placeholder="${t('Passwort / App-Token')}"></div>`
         : `<input data-k="remote" value="${h(x.remote || '')}" placeholder="gdrive:Verteiler">`}</td><td class="act"><button class="sm danger" data-rm="${i}">${t('Entfernen')}</button></td></tr>`;
   app.innerHTML = `<div class="page"><h1>${t('Einstellungen')}</h1><p class="sub">${t('Sicherung und Zugriffsschutz')}</p>
     <h2>${t('Sicherungsziele')}</h2><table id="tg">${s.targets.map(tHtml).join('') || `<tr><td>${t('Noch kein Ziel eingerichtet.')}</td></tr>`}</table>
-    <div class="row" style="margin-top:10px"><button id="tadd">${t('+ Ziel hinzufügen')}</button><label class="chk" style="margin:0"><input type="checkbox" id="auto" ${s.auto_hours ? 'checked' : ''}> ${t('täglich automatisch sichern, wenn sich etwas geändert hat')}</label><span class="grow"></span><button id="tsave">${t('Ziele speichern')}</button><button class="pri" id="trun">${t('Jetzt sichern')}</button></div>
+    <div class="cloudbtns"><button class="cloud g" id="cg">${t('Mit Google Drive verbinden')}</button><button class="cloud m" id="cm">${t('Mit OneDrive verbinden')}</button></div>
+    <div class="row" style="margin-top:10px"><button id="tadd">${t('+ Anderes Ziel (Ordner, WebDAV, rclone)')}</button><label class="chk" style="margin:0"><input type="checkbox" id="auto" ${s.auto_hours ? 'checked' : ''}> ${t('täglich automatisch sichern, wenn sich etwas geändert hat')}</label><span class="grow"></span><button id="tsave">${t('Ziele speichern')}</button><button class="pri" id="trun">${t('Jetzt sichern')}</button></div>
     <div class="info">${t('Jede Sicherung ist eine ZIP-Datei mit allen Profilen und Konfigurationen, eigenen Katalogeinträgen, Bildern sowie PDF und CSV je Konfiguration.')}<br>
-      ${t('<b>rclone</b> erreicht Google Drive, OneDrive, Dropbox und viele andere: im Container einmal <span class="mono">runuser -u verteiler -- rclone config</span> ausführen und hier den Remote-Namen eintragen, z. B. <span class="mono">gdrive:Verteiler</span>.')}</div>
+      ${t('<b>Google Drive / OneDrive:</b> auf „Verbinden“ klicken, den angezeigten Code auf der Anmeldeseite eingeben, fertig. Die Sicherungen landen im Ordner „PanelAtlas“ des Kontos.')}<br>
+      ${t('<b>rclone</b> (für Fortgeschrittene) erreicht Dropbox, S3 und viele andere: im Container einmal <span class="mono">runuser -u verteiler -- rclone config</span> ausführen und hier den Remote-Namen eintragen, z. B. <span class="mono">dropbox:Verteiler</span>.')}</div>
+    <details class="adv"${b.cloud.gdrive && b.cloud.onedrive ? '' : ' open'}><summary>${t('App-Kennungen für Google und Microsoft')}</summary>
+      <div class="info">${t('Die Anmeldung braucht eine einmal registrierte App bei Google bzw. Microsoft. Ist hier nichts hinterlegt und die Installation bringt keine mit, steht die Anleitung in docs/cloud-backup.md.')}
+        <br>${t('Google Drive')}: ${b.cloud.gdrive ? '✓ ' + t('eingerichtet') : '✗ ' + t('fehlt')} · OneDrive: ${b.cloud.onedrive ? '✓ ' + t('eingerichtet') : '✗ ' + t('fehlt')}</div>
+      <div class="two"><div><label>${t('Google Client-ID')}</label><input id="ccgid" value="${h(b.cloud_clients.google_id)}" placeholder="…apps.googleusercontent.com"></div>
+        <div><label>${t('Google Client-Schlüssel')}</label><input id="ccgsec" type="password" value="${h(b.cloud_clients.google_secret)}" autocomplete="off"></div>
+        <div><label>${t('Microsoft Anwendungs-ID (Client-ID)')}</label><input id="ccmid" value="${h(b.cloud_clients.ms_id)}" placeholder="00000000-0000-0000-0000-000000000000"></div>
+        <div style="align-self:end"><button id="ccsave">${t('Kennungen speichern')}</button></div></div></details>
     <div id="last">${b.last ? `<div class="info"><b>${t('Letzte Sicherung')} ${h(b.last.time.replace('T', ' '))}</b> (${Math.round(b.last.size / 1024)} kB)<br>${b.last.results.map(r => `${r.ok ? '✓' : '✗'} ${h(r.target)} ${r.ok ? '' : '– ' + h(r.detail)}`).join('<br>')}</div>` : ''}</div>
     <h2>${t('Manuell')}</h2><div class="row"><a class="btn" href="/api/backup/download">${t('Sicherung herunterladen')}</a><button id="imp">${t('Sicherung einspielen')}</button><input type="file" id="impf" accept=".zip" hidden></div>
     <h2>${t('Admin-Passwort')}</h2><p class="sub" style="margin-bottom:8px">${st.admin_locked ? t('Gesetzt: Katalog, Sicherung und Einstellungen verlangen eine Anmeldung.') : t('Nicht gesetzt: Katalog, Sicherung und Einstellungen sind für jeden im Netz erreichbar. Profile können unabhängig davon eigene Passwörter haben.')}</p>
@@ -720,6 +814,36 @@ async function viewSettings() {
   const collect = () => $$('#tg tr[data-i]').map(tr => Object.fromEntries($$('[data-k]', tr).map(i => [i.dataset.k, i.value])));
   const store = async targets => { await api('PUT', '/api/backup', { targets, auto_hours: $('#auto').checked ? 24 : 0 }); };
   $('#tadd').onclick = async () => { await store([...collect(), { type: 'local', path: '' }]); route(); };
+  const connect = async (type, target_id) => {
+    const avail = b.cloud[type];
+    if (!avail) { toast(t('Für {n} ist keine App-Kennung eingerichtet (siehe „App-Kennungen“ unten).', { n: CLOUD[type] }), true); $('details.adv').open = true; return; }
+    try { await store(collect()); } catch (e) { toast(e.message, true); return; }
+    let f;
+    try { f = await api('POST', '/api/backup/cloud/start', { type, target_id }); } catch (e) { toast(e.message, true); return; }
+    let stop = false, timer = null;
+    const poll = async iv => {
+      if (stop) return;
+      try {
+        const r = await api('POST', '/api/backup/cloud/poll', { flow: f.flow });
+        if (r.status === 'ok') { stop = true; $('#dlg').close(); toast(t('{n} verbunden', { n: CLOUD[type] }) + (r.account ? ': ' + r.account : '')); route(); return; }
+        timer = setTimeout(() => poll(r.interval || iv), (r.interval || iv) * 1000);
+      } catch (e) { stop = true; $('#cstate') && ($('#cstate').innerHTML = `<span class="badge err">${h(e.message)}</span>`); }
+    };
+    await dialog(t('Mit {n} verbinden', { n: CLOUD[type] }), `<ol class="steps"><li>${t('Öffne diese Seite, gern auf dem Handy:')}<br><a href="${h(f.url)}" target="_blank" rel="noopener"><b>${h(f.url)}</b></a></li>
+      <li>${t('Gib diesen Code ein:')}<div class="devcode" id="dcode">${h(f.user_code)}</div><button type="button" class="sm" id="dcopy">${t('Code kopieren')}</button></li>
+      <li>${t('Melde dich mit dem Konto an, in das gesichert werden soll, und erlaube den Zugriff.')}</li></ol>
+      <p id="cstate" class="sub">${t('Warte auf die Anmeldung …')}</p>`, {
+      ok: '', onOpen: () => {
+        $('#dcopy').onclick = () => navigator.clipboard?.writeText(f.user_code).then(() => toast(t('Code kopiert')), () => { });
+        timer = setTimeout(() => poll(f.interval), f.interval * 1000);
+      }
+    });
+    stop = true; clearTimeout(timer);
+  };
+  $('#cg').onclick = () => connect('gdrive');
+  $('#cm').onclick = () => connect('onedrive');
+  $$('[data-recon]').forEach(bt => bt.onclick = () => { const x = s.targets[+bt.dataset.recon]; connect(x.type, x.id); });
+  $('#ccsave').onclick = async () => { try { await api('PUT', '/api/backup/cloud/clients', { google_id: $('#ccgid').value, google_secret: $('#ccgsec').value, ms_id: $('#ccmid').value }); toast(t('Gespeichert')); route(); } catch (e) { toast(e.message, true); } };
   $$('[data-rm]').forEach(bt => bt.onclick = async () => { const x = collect(); x.splice(+bt.dataset.rm, 1); await store(x); route(); });
   $$('#tg [data-k=type]').forEach(se => se.onchange = async () => { await store(collect()); route(); });
   $('#tsave').onclick = async () => { await store(collect()); toast(t('Gespeichert')); };

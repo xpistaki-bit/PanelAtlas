@@ -18,9 +18,9 @@ import httpx
 from fastapi import Body, FastAPI, File, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from PIL import Image
+from PIL import Image, ImageOps
 
-from . import backup, catalog_io, export, render
+from . import backup, catalog_io, cloud, export, render
 from .checks import run_checks, stats
 from .render import render_svg
 from .version import REPO_URL, VERSION
@@ -58,6 +58,8 @@ def init():
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
         CREATE TABLE IF NOT EXISTS grants(token TEXT, profile_id INTEGER, created REAL);
         """)
+        if "avatar" not in {r["name"] for r in c.execute("PRAGMA table_info(profiles)")}:
+            c.execute("ALTER TABLE profiles ADD COLUMN avatar TEXT")
         have = {(r["kind"], r["manufacturer"], r["article"]): r for r in c.execute("SELECT id, kind, manufacturer, article, data, custom FROM catalog")}
         for e in json.loads((BASE / "catalog_seed.json").read_text()):
             old = have.get((e["kind"], e["manufacturer"], e["article"]))
@@ -160,6 +162,7 @@ def normalize(cfg):
     cfg.setdefault("norm_checks", True)
     cfg.setdefault("ignored", [])
     cfg.setdefault("view", {})
+    cfg.pop("label_rules", None)  # kommen aus den Einstellungen, nicht aus der Konfiguration
     e = cfg.get("enclosure") or {}
     for k in ("width_mm", "height_mm", "rows"):
         if not e.get(k):
@@ -217,7 +220,8 @@ def profiles(request: Request):
         out = []
         for p in c.execute("SELECT * FROM profiles ORDER BY name COLLATE NOCASE"):
             n = c.execute("SELECT COUNT(*) n FROM configs WHERE profile_id=?", (p["id"],)).fetchone()["n"]
-            out.append(dict(id=p["id"], name=p["name"], locked=bool(p["pw_hash"]), open=not p["pw_hash"] or granted(c, request, p["id"]), configs=n))
+            out.append(dict(id=p["id"], name=p["name"], locked=bool(p["pw_hash"]), open=not p["pw_hash"] or granted(c, request, p["id"]), configs=n,
+                            avatar=p["avatar"]))
         return out
 
 
@@ -263,8 +267,50 @@ def profile_update(pid: int, request: Request, response: Response, body: dict = 
 @app.delete("/api/profiles/{pid}")
 def profile_delete(pid: int, request: Request):
     with db() as c:
-        guard_profile(c, request, pid)
+        p = guard_profile(c, request, pid)
         c.execute("DELETE FROM profiles WHERE id=?", (pid,))
+    _drop_media(p["avatar"])
+    return dict(ok=True)
+
+
+def _drop_media(name):
+    if name and "/" not in name and name.startswith("avatar"):
+        with db() as c:  # nach dem Einspielen einer Sicherung können zwei Profile dasselbe Bild nutzen
+            if c.execute("SELECT 1 FROM profiles WHERE avatar=?", (name,)).fetchone():
+                return
+        (MEDIA / name).unlink(missing_ok=True)
+
+
+@app.post("/api/profiles/{pid}/avatar")
+async def profile_avatar(pid: int, request: Request, file: UploadFile = File(...)):
+    """Profilbild: wird quadratisch zugeschnitten und auf 256 × 256 px verkleinert."""
+    with db() as c:
+        guard_profile(c, request, pid)
+    raw = await file.read()
+    if len(raw) > 8 * 1024 * 1024:
+        raise HTTPException(400, "Bild ist größer als 8 MB")
+    try:
+        im = Image.open(io.BytesIO(raw))
+        im.load()
+        im = ImageOps.exif_transpose(im)
+    except Exception:
+        raise HTTPException(400, "Datei ist kein lesbares Bild (PNG, JPEG, WebP, GIF)")
+    im = ImageOps.fit(im.convert("RGBA"), (256, 256), Image.LANCZOS)
+    name = f"avatar{pid}-{secrets.token_hex(4)}.png"
+    im.save(MEDIA / name, "PNG")
+    with db() as c:
+        old = c.execute("SELECT avatar FROM profiles WHERE id=?", (pid,)).fetchone()
+        c.execute("UPDATE profiles SET avatar=? WHERE id=?", (name, pid))
+    _drop_media(old["avatar"] if old else None)
+    return dict(avatar=name)
+
+
+@app.delete("/api/profiles/{pid}/avatar")
+def profile_avatar_delete(pid: int, request: Request):
+    with db() as c:
+        p = guard_profile(c, request, pid)
+        c.execute("UPDATE profiles SET avatar=NULL WHERE id=?", (pid,))
+    _drop_media(p["avatar"])
     return dict(ok=True)
 
 
@@ -279,7 +325,7 @@ def configs(pid: int, request: Request):
             e = cfg["enclosure"]
             out.append(dict(id=r["id"], name=r["name"], updated=r["updated"], location=cfg.get("location", ""),
                             enclosure=f'{e.get("manufacturer","")} {e.get("article","")}'.strip(), items=len(cfg.get("items", [])), stats=stats(cfg)))
-        return dict(profile=dict(id=p["id"], name=p["name"], locked=bool(p["pw_hash"])), configs=out)
+        return dict(profile=dict(id=p["id"], name=p["name"], locked=bool(p["pw_hash"]), avatar=p["avatar"]), configs=out)
 
 
 @app.post("/api/profiles/{pid}/configs")
@@ -363,7 +409,8 @@ def config_labels(cid: int, request: Request):
     """Etiketten: ?format=pdf liefert das PDF (1:1), sonst die Seiten als SVG zur Vorschau."""
     with db() as c:
         r, _ = load_config(c, request, cid)
-    cfg = json.loads(r["data"])
+    with db() as c:
+        cfg = export.attach_images(c, json.loads(r["data"]))
     opts = dict(cfg.get("labels") or {})
     opts.update({k: v for k, v in request.query_params.items() if k in export.LABEL_DEFAULTS})
     if request.query_params.get("format") == "pdf":
@@ -386,6 +433,22 @@ def config_json(cid: int, request: Request):
         r, _ = load_config(c, request, cid)
     return Response(json.dumps(dict(name=r["name"], data=json.loads(r["data"])), ensure_ascii=False, indent=1), media_type="application/json",
                     headers={"Content-Disposition": f'attachment; filename="{_fname(r["name"], "json")}"'})
+
+
+# ------------------------------------------------------------------ Farbregeln für Beschriftungen
+@app.get("/api/label-rules")
+def label_rules_get():
+    with db() as c:
+        return dict(rules=export.label_rules(c), defaults=render.DEFAULT_LABEL_RULES)
+
+
+@app.put("/api/label-rules")
+def label_rules_put(body: dict = Body(...)):
+    rules = render.clean_rules(body.get("rules"))
+    with db() as c:
+        set_setting(c, "label_rules", rules)
+        set_setting(c, "last_change", time.time())
+    return dict(rules=rules)
 
 
 # ------------------------------------------------------------------ Katalog
@@ -587,15 +650,27 @@ def _backup_settings(c):
     return get_setting(c, "backup", dict(targets=[], auto_hours=0))
 
 
+def _cloud_clients(c):
+    return cloud.clients(get_setting(c, "cloud_clients", {}))
+
+
 @app.get("/api/backup")
 def backup_get(request: Request):
     with db() as c:
         guard_admin(c, request)
         s = _backup_settings(c)
+        auth = get_setting(c, "cloud_auth", {})
         for t in s["targets"]:
             if t.get("password"):
                 t["password"] = "••••••"
-        return dict(settings=s, last=get_setting(c, "backup_last"))
+            if t.get("type") in cloud.KINDS:
+                tok = auth.get(t.get("id") or "") or {}
+                t["connected"], t["account"] = bool(tok.get("refresh_token")), tok.get("account", "")
+        stored = get_setting(c, "cloud_clients", {})
+        cl = cloud.clients(stored)
+        return dict(settings=s, last=get_setting(c, "backup_last"), cloud=cloud.available(cl),
+                    cloud_clients=dict(google_id=stored.get("google_id", ""), ms_id=stored.get("ms_id", ""),
+                                       google_secret="••••••" if stored.get("google_secret") else ""))
 
 
 @app.put("/api/backup")
@@ -605,19 +680,96 @@ def backup_put(request: Request, body: dict = Body(...)):
         old = _backup_settings(c)["targets"]
         targets = body.get("targets", [])
         for i, t in enumerate(targets):
+            t.pop("connected", None), t.pop("account", None)
             if t.get("password") == "••••••" and i < len(old):
                 t["password"] = old[i].get("password", "")
         set_setting(c, "backup", dict(targets=targets, auto_hours=int(body.get("auto_hours") or 0)))
+        # Zugangsdaten entfernter Cloud-Ziele löschen
+        ids = {t.get("id") for t in targets if t.get("type") in cloud.KINDS}
+        auth = get_setting(c, "cloud_auth", {})
+        if set(auth) - ids:
+            set_setting(c, "cloud_auth", {k: v for k, v in auth.items() if k in ids})
     return dict(ok=True)
 
 
 def _run_backup():
     with db() as c:
         targets = _backup_settings(c)["targets"]
-        results, size = backup.run(c, MEDIA, targets)
+        auth = get_setting(c, "cloud_auth", {})
+        results, size = backup.run(c, MEDIA, targets, _cloud_clients(c), auth)
+        set_setting(c, "cloud_auth", auth)  # erneuerte Tokens behalten
         last = dict(time=now(), ts=time.time(), results=results, size=size)
         set_setting(c, "backup_last", last)
     return last
+
+
+# Anmeldung bei Google / Microsoft per Geräte-Code. Laufende Anmeldungen nur im Speicher.
+_flows = {}
+
+
+@app.put("/api/backup/cloud/clients")
+def cloud_clients_put(request: Request, body: dict = Body(...)):
+    with db() as c:
+        guard_admin(c, request)
+        old = get_setting(c, "cloud_clients", {})
+        new = {k: str(body.get(k) or "").strip() for k in ("google_id", "google_secret", "ms_id")}
+        if new["google_secret"] == "••••••":
+            new["google_secret"] = old.get("google_secret", "")
+        set_setting(c, "cloud_clients", {k: v for k, v in new.items() if v})
+        return dict(cloud=cloud.available(_cloud_clients(c)))
+
+
+@app.post("/api/backup/cloud/start")
+def cloud_start(request: Request, body: dict = Body(...)):
+    kind = body.get("type")
+    with db() as c:
+        guard_admin(c, request)
+        cl = _cloud_clients(c)
+    if kind not in cloud.KINDS:
+        raise HTTPException(400, "Unbekannter Dienst")
+    if not cloud.available(cl)[kind]:
+        raise HTTPException(400, "Für diesen Dienst ist keine App-Kennung (Client-ID) eingerichtet")
+    try:
+        f = cloud.device_start(kind, cl)
+    except Exception as ex:
+        raise HTTPException(502, f"Anmeldung konnte nicht gestartet werden: {ex}")
+    for k in [k for k, v in _flows.items() if v["expires"] < time.time()]:
+        _flows.pop(k, None)
+    fid = secrets.token_urlsafe(12)
+    _flows[fid] = dict(f, kind=kind, folder=(body.get("folder") or "PanelAtlas").strip() or "PanelAtlas", target_id=body.get("target_id") or "")
+    return dict(flow=fid, user_code=f["user_code"], url=f["url"], interval=f["interval"], expires_in=int(f["expires"] - time.time()))
+
+
+@app.post("/api/backup/cloud/poll")
+def cloud_poll(request: Request, body: dict = Body(...)):
+    with db() as c:
+        guard_admin(c, request)
+        cl = _cloud_clients(c)
+    f = _flows.get(body.get("flow") or "")
+    if not f or f["expires"] < time.time():
+        _flows.pop(body.get("flow") or "", None)
+        raise HTTPException(410, "Der Code ist abgelaufen, bitte neu verbinden")
+    try:
+        status, tok = cloud.device_poll(f["kind"], cl, f["device_code"])
+    except cloud.CloudError as ex:
+        _flows.pop(body["flow"], None)
+        raise HTTPException(400, str(ex))
+    except Exception as ex:
+        return dict(status="pending", note=str(ex))  # Netzfehler: einfach weiter versuchen
+    if status != "ok":
+        return dict(status="pending", interval=f["interval"] + (5 if status == "slow_down" else 0))
+    _flows.pop(body["flow"], None)
+    tok["account"] = cloud.account(f["kind"], cl, tok)
+    with db() as c:
+        s = _backup_settings(c)
+        tid = f["target_id"] if any(t.get("id") == f["target_id"] for t in s["targets"]) else uuid.uuid4().hex[:10]
+        if tid != f["target_id"]:
+            s["targets"].append(dict(type=f["kind"], id=tid, folder=f["folder"]))
+            set_setting(c, "backup", s)
+        auth = get_setting(c, "cloud_auth", {})
+        auth[tid] = tok
+        set_setting(c, "cloud_auth", auth)
+    return dict(status="ok", account=tok["account"], target_id=tid)
 
 
 @app.post("/api/backup/run")
@@ -669,7 +821,7 @@ async def backup_import(request: Request, file: UploadFile = File(...)):
         idmap = {}
         for p in exp.get("profiles", []):
             name = p["name"] if p["name"] not in names else p["name"] + " (importiert)"
-            cur = c.execute("INSERT INTO profiles(name, pw_hash, created) VALUES(?,?,?)", (name, p.get("pw_hash"), p.get("created") or now()))
+            cur = c.execute("INSERT INTO profiles(name, pw_hash, created, avatar) VALUES(?,?,?,?)", (name, p.get("pw_hash"), p.get("created") or now(), p.get("avatar")))
             idmap[p["id"]] = cur.lastrowid
             n_p += 1
         for cf in exp.get("configs", []):
@@ -705,6 +857,9 @@ ERR_EN = {
     "Bitte eine http(s)-Adresse angeben": "Please enter an http(s) address", "Art und Artikelnummer sind erforderlich": "Kind and article number are required",
     "Datei ist kein lesbares Bild (PNG, JPEG, WebP, GIF)": "File is not a readable image (PNG, JPEG, WebP, GIF)",
     "Hochgeladene Datei nicht mehr vorhanden, bitte erneut hochladen": "Uploaded file no longer available, please upload again",
+    "Unbekannter Dienst": "Unknown service", "Der Code ist abgelaufen, bitte neu verbinden": "The code has expired, please connect again",
+    "Für diesen Dienst ist keine App-Kennung (Client-ID) eingerichtet": "No app ID (client ID) is configured for this service",
+    "Anmeldung wurde abgelehnt": "Sign-in was declined",
 }
 
 

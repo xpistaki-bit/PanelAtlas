@@ -97,17 +97,25 @@ docker run -d --name panelatlas --restart unless-stopped -p 8080:8080 -v verteil
 
 ## Using the app
 
-- **Profiles** group configurations, for example per house or per customer. A password per profile is optional.
+- **Profiles** group configurations, for example per house or per customer. A password per profile is optional,
+  and so is a profile picture (shown on the start page and when signing in; without one the initials are shown).
 - **New configuration:** give it a name and pick the enclosure (filter by manufacturer and mounting type).
 - **Populate:** click a DIN rail to choose the target row, then click a device in the list on the left. Devices
   can be dragged, also between rows; the arrow keys move the selected device, Delete removes it. In the device
   list the colour shows the number of poles: blue 1-pole, green 2-pole, orange 3-pole, violet 4-pole.
+- **Not enough room:** if adding, moving, duplicating or copying devices overfills a DIN rail, a warning shows
+  how many modules are missing. "Keep anyway" keeps the overfilled row (for example to document a defective
+  installation), "Cancel" undoes the change. As long as a row is overfilled, the toolbar shows a red notice.
 - **Label:** designation, function and room per device. The label is shown below the device, in the printout
   and in the CSV. The label font size is adjustable per configuration (enclosure tab, 100 % to 200 %) and
   applies to the view and the PDF.
 - **Mark:** a placed device can get a bright marker (red, yellow, magenta, cyan), for example when it causes
-  trouble or its purpose is unclear. The label field can be coloured in twelve colours. For breakers, "2 wires"
-  adds a `2×` marker on the device.
+  trouble or its purpose is unclear. The label field can be coloured in twelve colours or any custom colour.
+  For breakers, "2 wires" adds a `2×` marker on the device.
+- **Colours by function:** in the label dialog, colour rules map keywords in the function to a label colour,
+  for example shutters green, sockets blue, lighting yellow, so the purpose of a circuit is visible at a glance.
+  The rules apply to all configurations, the view, the PDF and the label strips; a colour chosen on the device
+  takes precedence (white overrides a rule). "Example rules" adds a starter set.
 - **Phases:** breakers placed after a 3- or 4-pole RCD are assigned to L1, L2, L3 in turn (3-pole breakers get
   L1-L3). The option is on by default and can be switched off per RCD.
 - **Copy from another configuration:** the enclosure tab has "Copy devices from …". Choose the source, all
@@ -210,8 +218,11 @@ catalog entries, images, and a PDF and CSV per configuration.
   needs write access.
 - **WebDAV:** for example Nextcloud: `https://cloud.example.com/remote.php/dav/files/NAME/Verteiler`, user and
   app password.
-- **rclone** (Google Drive, OneDrive, Dropbox, S3 and others): run `runuser -u verteiler -- rclone config` once
-  in the LXC and enter the remote in the app, for example `gdrive:Verteiler`.
+- **Google Drive / OneDrive:** click "Connect", enter the displayed code on the Google or Microsoft sign-in
+  page (on any device, for example a phone), done. No rclone and no terminal needed. The installation needs
+  app IDs registered once with Google and Microsoft, see [docs/cloud-backup.md](docs/cloud-backup.md).
+- **rclone** (advanced: Dropbox, S3 and others): run `runuser -u verteiler -- rclone config` once in the LXC and
+  enter the remote in the app, for example `dropbox:Verteiler`.
 
 Optionally the app backs up automatically once a day when something has changed.
 

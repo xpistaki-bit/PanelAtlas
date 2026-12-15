@@ -1,4 +1,4 @@
-"""Sicherung: ZIP mit allen Daten -> lokaler Ordner / WebDAV / rclone."""
+"""Sicherung: ZIP mit allen Daten -> lokaler Ordner / WebDAV / Google Drive / OneDrive / rclone."""
 import datetime
 import io
 import json
@@ -10,7 +10,7 @@ import zipfile
 
 import httpx
 
-from . import export
+from . import cloud, export
 
 
 def build_zip(db, media_dir, with_documents=True):
@@ -41,7 +41,8 @@ def _safe(s):
     return "".join(ch if ch.isalnum() or ch in "-_ ." else "_" for ch in str(s)).strip() or "unbenannt"
 
 
-def run(db, media_dir, targets):
+def run(db, media_dir, targets, cloud_clients=None, cloud_auth=None):
+    """cloud_auth: {Ziel-ID: Token}; erneuerte Tokens werden darin aktualisiert und müssen danach gespeichert werden."""
     data = build_zip(db, media_dir)
     fname = "verteiler-sicherung-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + ".zip"
     results = []
@@ -59,6 +60,12 @@ def run(db, media_dir, targets):
                 r = httpx.put(url, content=data, auth=auth, timeout=120)
                 r.raise_for_status()
                 results.append(dict(target=f"WebDAV {t['url']}", ok=True, detail=fname))
+            elif kind in cloud.KINDS:
+                tok = (cloud_auth or {}).get(t.get("id") or "")
+                if not tok:
+                    raise RuntimeError("nicht verbunden, bitte unter Einstellungen neu verbinden")
+                where = cloud.upload(kind, cloud_clients or cloud.clients(), tok, t.get("folder"), fname, data)
+                results.append(dict(target=where.split(":")[0] + (f" ({tok['account']})" if tok.get("account") else ""), ok=True, detail=where))
             elif kind == "rclone":
                 if not shutil.which("rclone"):
                     raise RuntimeError("rclone ist nicht installiert (apt install rclone, danach 'rclone config')")
@@ -72,5 +79,6 @@ def run(db, media_dir, targets):
             else:
                 raise RuntimeError("unbekannter Zieltyp")
         except Exception as ex:
-            results.append(dict(target=f"{kind} {t.get('path') or t.get('url') or t.get('remote') or ''}", ok=False, detail=str(ex)))
+            label = cloud.NAMES.get(kind) or f"{kind} {t.get('path') or t.get('url') or t.get('remote') or ''}"
+            results.append(dict(target=label, ok=False, detail=str(ex)))
     return results, len(data)
