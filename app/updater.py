@@ -36,16 +36,21 @@ def check(force=False, timeout=8):
         if not force and _cache["checked"] and time.time() - _cache["checked"] < CHECK_EVERY:
             return dict(_cache)
     latest, err = None, ""
-    try:
-        r = httpx.get(f"https://raw.githubusercontent.com/{repo()}/main/app/version.py", timeout=timeout,
-                      headers={"User-Agent": f"PanelAtlas/{VERSION}", "Cache-Control": "no-cache"})
-        r.raise_for_status()
-        m = re.search(r'VERSION\s*=\s*"([^"]+)"', r.text)
-        if not m:
-            raise ValueError("Versionsnummer nicht gefunden")
-        latest = m.group(1)
-    except Exception as ex:
-        err = str(ex)[:200]
+    # Zuerst die GitHub-API (liefert sofort den aktuellen Stand), sonst raw.githubusercontent.com
+    # (wird dort bis zu einigen Minuten zwischengespeichert).
+    ua = {"User-Agent": f"PanelAtlas/{VERSION}", "Cache-Control": "no-cache"}
+    for url, extra in ((f"https://api.github.com/repos/{repo()}/contents/app/version.py?ref=main", {"Accept": "application/vnd.github.raw"}),
+                       (f"https://raw.githubusercontent.com/{repo()}/main/app/version.py", {})):
+        try:
+            r = httpx.get(url, timeout=timeout, headers={**ua, **extra})
+            r.raise_for_status()
+            m = re.search(r'VERSION\s*=\s*"([^"]+)"', r.text)
+            if not m:
+                raise ValueError("Versionsnummer nicht gefunden")
+            latest, err = m.group(1), ""
+            break
+        except Exception as ex:
+            err = str(ex)[:200]
     with _lock:
         _cache.update(latest=latest or _cache["latest"], checked=time.time(), error=err)
         return dict(_cache)
