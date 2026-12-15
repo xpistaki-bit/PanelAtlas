@@ -190,3 +190,9 @@ details.adv summary{cursor:pointer;color:var(--mute);font-size:13px}
 .updcard>div:first-child{flex:1 1 260px;min-width:0}
 .updcard .row{flex-wrap:wrap;flex:0 1 auto}
 .updcard .grow{display:none}
+/* Etiketten-Vorschau: Blättern / alle Seiten */
+.pager{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.pager button{min-width:30px;font-size:16px;line-height:1}
+.lblprev.all{max-height:70vh;overflow:auto}
+.lpage+.lpage{margin-top:12px}
+.lpage small{display:block;color:var(--mute);margin:0 0 4px}

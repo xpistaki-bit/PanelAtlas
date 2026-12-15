@@ -1,3 +1,3 @@
 """Version und Projektadresse von PanelAtlas (eine Stelle für alles)."""
-VERSION = "1.5.2"
+VERSION = "1.5.3"
 REPO_URL = "https://github.com/xpistaki-bit/PanelAtlas"

@@ -597,18 +597,31 @@ async function labelDialog() {
       <div class="row" style="margin-top:6px"><button type="button" class="sm" id="lradd">${t('+ Farbregel')}</button><button type="button" class="sm" id="lrdef">${t('Beispielregeln')}</button></div>
       <div class="info">${t('Enthält die Funktion eines Geräts eines der Stichwörter (durch Komma getrennt), bekommt sein Etikett diese Farbe, z. B. Rollläden grün, Steckdosen blau. Eine am Gerät gewählte Farbe hat Vorrang. Die Regeln gelten für alle Konfigurationen und auch für die Ansicht und den Ausdruck.')}</div>
       <div class="info">${t('Ein Streifen je belegter Reihe, Zellen so breit wie die Geräte. Mit 100 % drucken (nicht „an Seite anpassen“), am besten auf selbstklebendes A4-Papier. Der 100-mm-Balken auf dem Ausdruck dient zur Kontrolle.')}</div>
-    </div><div><div class="lblprev" id="lprev"></div><div class="row" style="margin-top:8px"><span id="lpages" class="sub" style="margin:0"></span><span class="grow"></span><a class="btn pri" id="lpdf" target="_blank">${t('PDF öffnen (1:1)')}</a></div></div></div>`, {
+    </div><div><div class="lblprev" id="lprev"></div><div class="row" style="margin-top:8px"><span class="pager" id="lpager" hidden><button type="button" class="sm" id="lpp" title="${t('vorherige Seite')}">‹</button><span id="lpages"></span><button type="button" class="sm" id="lpn" title="${t('nächste Seite')}">›</button><label class="chk" style="margin:0"><input type="checkbox" id="lpall"> ${t('alle Seiten')}</label></span><span class="grow"></span><a class="btn pri" id="lpdf" target="_blank">${t('PDF öffnen (1:1)')}</a></div></div></div>`, {
     ok: '', wide: true, onOpen: f => {
       const read = () => { const v = {}; $$('input,select', f).forEach(i => { if (i.name) v[i.name] = i.type === 'checkbox' ? i.checked : i.value; }); return v; };
+      // Vorschau: eine Seite mit Blättern, oder alle Seiten untereinander
+      let pages = [], page = 0;
+      const show = () => {
+        page = Math.max(0, Math.min(page, pages.length - 1));
+        const all = $('#lpall', f).checked;
+        $('#lprev', f).innerHTML = all ? pages.map((pg, i) => `<div class="lpage"><small>${t('Seite {a} von {b}', { a: i + 1, b: pages.length })}</small>${pg}</div>`).join('') : (pages[page] || '');
+        $('#lprev', f).classList.toggle('all', all);
+        $('#lpager', f).hidden = pages.length < 2;
+        $('#lpages', f).textContent = all ? t('{n} Seiten', { n: pages.length }) : t('Seite {a} von {b}', { a: page + 1, b: pages.length });
+        $('#lpp', f).disabled = all || page === 0; $('#lpn', f).disabled = all || page >= pages.length - 1;
+      };
+      $('#lpp', f).onclick = () => { page--; show(); };
+      $('#lpn', f).onclick = () => { page++; show(); };
       const upd = async persist => {
         const v = read(), qs = new URLSearchParams(Object.entries(v).map(([k, x]) => [k, String(x)])).toString();
         $('#lpdf', f).href = q(`/api/configs/${ed.id}/labels?format=pdf&${qs}`);
         const r = await api('GET', `/api/configs/${ed.id}/labels?${qs}`);
-        $('#lprev', f).innerHTML = r.pages[0];
-        $('#lpages', f).textContent = r.pages.length > 1 ? t('{n} Seiten, Vorschau zeigt Seite 1', { n: r.pages.length }) : '';
+        pages = r.pages; show();
         if (persist) { ed.cfg.labels = r.options; save(); }
       };
       $$('input,select', f).forEach(i => i.onchange = () => upd(true).catch(e => toast(e.message, true)));
+      $('#lpall', f).onchange = () => show(); // nur Ansicht, löst kein Speichern aus
       // Farbregeln: werden global gespeichert, danach Vorschau und Editor-Ansicht neu laden
       let rules = [], defaults = [];
       const drawRules = () => {
