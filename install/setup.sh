@@ -3,7 +3,9 @@
 # Run as root from the unpacked repository:  bash install/setup.sh
 # Data lives in /var/lib/verteiler and is kept on updates.
 set -euo pipefail
-PORT="${VERTEILER_PORT:-8080}"
+# Port: VERTEILER_PORT, else the port of the existing installation (updates keep it), else 8080
+PORT="${VERTEILER_PORT:-$(grep -o -- '--port [0-9]*' /etc/systemd/system/verteiler.service 2>/dev/null | grep -o '[0-9]*' || true)}"
+PORT="${PORT:-8080}"
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 [ "$(id -u)" = 0 ] || { echo "Please run as root."; exit 1; }
 
@@ -46,8 +48,31 @@ NoNewPrivileges=true
 [Install]
 WantedBy=multi-user.target
 UNIT
+# Update from the web interface: the app creates /var/lib/verteiler/update-request, systemd then runs
+# self-update.sh as root (downloads the current version from GitHub and runs this script again).
+install -m 0755 "$SRC/install/self-update.sh" /opt/verteiler/self-update.sh
+cat > /etc/systemd/system/verteiler-update.service <<UNIT
+[Unit]
+Description=PanelAtlas update from GitHub
+
+[Service]
+Type=oneshot
+ExecStart=/opt/verteiler/self-update.sh
+TimeoutStartSec=1800
+UNIT
+cat > /etc/systemd/system/verteiler-update.path <<UNIT
+[Unit]
+Description=PanelAtlas update request from the web interface
+
+[Path]
+PathExists=/var/lib/verteiler/update-request
+
+[Install]
+WantedBy=multi-user.target
+UNIT
 systemctl daemon-reload
 systemctl enable -q verteiler
+systemctl enable -q --now verteiler-update.path
 systemctl restart verteiler
 sleep 2
 systemctl is-active -q verteiler || { journalctl -u verteiler -n 30 --no-pager; echo "The service does not start."; exit 1; }
