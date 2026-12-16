@@ -213,9 +213,13 @@ async function newConfig(pid) {
 
 /* ---------------------------------------------------------------- Editor */
 const ed = {};
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !ed.id || !location.hash.startsWith('#/c/') || $('#save')?.textContent !== t('gespeichert')) return;
+  try { const c = await api('GET', '/api/configs/' + ed.id); if (c.rev !== ed.rev && !$('#dlg').open) { toast(t('Der Verteiler wurde inzwischen geändert und neu geladen.')); viewEditor(ed.id); } } catch (e) { }
+});
 async function viewEditor(cid) {
   const [c, cat] = await Promise.all([api('GET', '/api/configs/' + cid), catalog()]);
-  Object.assign(ed, { id: cid, name: c.name, cfg: c.data, checks: c.checks, stats: c.stats, sel: null, selRow: null, tab: 'dev', zoom: null, devs: cat.filter(x => x.kind === 'device'), pid: c.profile_id });
+  Object.assign(ed, { id: cid, rev: c.rev, name: c.name, cfg: c.data, checks: c.checks, stats: c.stats, sel: null, selRow: null, tab: 'dev', zoom: null, devs: cat.filter(x => x.kind === 'device'), pid: c.profile_id });
   crumbs([[c.profile_name, '#/p/' + c.profile_id], [c.name]]);
   const mans = [...new Set(ed.devs.map(d => d.manufacturer))];
   app.innerHTML = `<div class="editor">
@@ -313,12 +317,17 @@ function save(delay = 0) {
   saveT = setTimeout(async () => {
     const seq = ++saveSeq;
     try {
-      const r = await api('PUT', '/api/configs/' + ed.id, { name: ed.name, data: ed.cfg });
+      const r = await api('PUT', '/api/configs/' + ed.id, { name: ed.name, data: ed.cfg, rev: ed.rev });
+      ed.rev = r.rev;
       if (seq !== saveSeq) return;
       ed.checks = r.checks; ed.stats = r.stats; drawSvg(r.svg); drawOverWarn();
       if (ed.tab !== 'dev' || !$('#insp').contains(document.activeElement)) drawInspector(); else updateTabCounts();
       $('#save').textContent = t('gespeichert');
-    } catch (e) { $('#save').textContent = t('nicht gespeichert'); toast(e.message, true); }
+    } catch (e) {
+      $('#save').textContent = t('nicht gespeichert');
+      if (e.status === 409) { toast(t('Der Verteiler wurde inzwischen woanders geändert (z. B. von einem KI-Assistenten). Die aktuelle Fassung wird geladen.'), true); viewEditor(ed.id); return; }
+      toast(e.message, true);
+    }
   }, delay);
 }
 function drawSvg(svg) {
@@ -850,9 +859,9 @@ async function drawMcp() {
   catch (e) { box.innerHTML = `<div class="info">${h(e.message)}</div>`; return; }
   const url = location.origin + '/mcp';
   const when = ts => ts ? new Date(ts * 1000).toLocaleDateString(loc()) : '–';
-  box.innerHTML = `<p class="sub" style="margin-bottom:8px">${t('KI-Assistenten wie Claude, ChatGPT oder LM Studio können über den MCP-Server Fragen zu deinen Verteilern beantworten, z. B. „Welche Sicherung ist für die Küche?“ oder „Wo ist noch Platz für einen FI?“. Nur lesend, Adresse {u}, Anmeldung mit einem Token.', { u: url })}</p>
-    ${r.tokens.length ? `<table class="toks"><tr><th>${t('Name')}</th><th>${t('Zugriff')}</th><th>${t('Angelegt')}</th><th>${t('Zuletzt benutzt')}</th><th>${t('Gültig bis')}</th><th></th></tr>
-      ${r.tokens.map(x => `<tr><td><b>${h(x.name)}</b><br><small class="mono">${h(x.prefix)}…</small></td><td>${x.profile_id ? h(x.profile || '') : t('alle Profile')}</td>
+  box.innerHTML = `<p class="sub" style="margin-bottom:8px">${t('KI-Assistenten wie Claude, ChatGPT oder LM Studio können über den MCP-Server Fragen zu deinen Verteilern beantworten, z. B. „Welche Sicherung ist für die Küche?“ oder „Wo ist noch Platz für einen FI?“. Adresse {u}, Anmeldung mit einem Token, das nur lesen oder auch ändern darf.', { u: url })}</p>
+    ${r.tokens.length ? `<table class="toks"><tr><th>${t('Name')}</th><th>${t('Zugriff')}</th><th>${t('Berechtigung')}</th><th>${t('Angelegt')}</th><th>${t('Zuletzt benutzt')}</th><th>${t('Gültig bis')}</th><th></th></tr>
+      ${r.tokens.map(x => `<tr><td><b>${h(x.name)}</b><br><small class="mono">${h(x.prefix)}…</small></td><td>${x.profile_id ? h(x.profile || '') : t('alle Profile')}</td><td>${x.scope === 'write' ? `<span class="badge warn">${t('lesen und ändern')}</span>` : t('nur lesen')}</td>
         <td>${when(x.created)}</td><td>${x.last_used ? when(x.last_used) + (x.last_ip ? ' · ' + h(x.last_ip) : '') : t('noch nie')}</td>
         <td>${x.expires ? (x.expired ? `<span class="badge err">${t('abgelaufen')}</span>` : when(x.expires)) : t('unbegrenzt')}</td>
         <td class="act"><button class="sm danger" data-tokdel="${x.id}">${t('Löschen')}</button></td></tr>`).join('')}</table>` : ''}
@@ -865,7 +874,8 @@ async function drawMcp() {
     const res = await dialog(t('Token für KI-Assistenten anlegen'), `<label>${t('Name')}</label><input name="name" required placeholder="${t('z. B. Claude auf dem Laptop')}">
       <div class="two"><div><label>${t('Zugriff')}</label><select name="profile_id"><option value="">${t('alle Profile')}</option>${profs.map(p => `<option value="${p.id}">${h(p.name)}</option>`).join('')}</select></div>
       <div><label>${t('Gültigkeit')}</label><select name="days">${r.days.map(d => `<option value="${d}">${d ? t('{n} Tage', { n: d }) : t('unbegrenzt')}</option>`).join('')}</select></div></div>
-      <div class="info">${t('Das Token erlaubt nur Lesen. Mit „alle Profile“ sind auch passwortgeschützte Profile lesbar.')}</div>`,
+      <label>${t('Berechtigung')}</label><select name="scope"><option value="read">${t('nur lesen')}</option><option value="write">${t('lesen und ändern')}</option></select>
+      <div class="info">${t('„Lesen und ändern“ erlaubt dem Assistenten, Verteiler anzulegen und Geräte hinzuzufügen, zu beschriften, zu verschieben und zu entfernen. Profile und Verteiler löschen kann er nie. Mit „alle Profile“ sind auch passwortgeschützte Profile erreichbar.')}</div>`,
       { ok: t('Anlegen'), onOk: f => api('POST', '/api/tokens', fd(f)) });
     if (!res) return;
     drawMcp();

@@ -75,7 +75,7 @@ def rows_table(cfg, lang="de"):
             it, d = o["item"], o["item"]["dev"]
             rcd = by_id.get(it.get("rcd_id") or "")
             out.append(dict(
-                reihe=r["idx"] + 1, pos=o["pos"], tag=it.get("tag", ""), function=it.get("function", ""), room=it.get("room", ""),
+                id=it.get("id", ""), reihe=r["idx"] + 1, pos=o["pos"], tag=it.get("tag", ""), function=it.get("function", ""), room=it.get("room", ""),
                 manufacturer=d.get("manufacturer", ""), article=d.get("article", ""), name=d.get("name", ""),
                 category=labels.get(d.get("category"), d.get("category", "")), poles=d.get("poles") or "",
                 current=d.get("current_a") or "", char=d.get("characteristic") or "", rcd_ma=d.get("rcd_ma") or "",

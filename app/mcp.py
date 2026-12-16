@@ -1,4 +1,8 @@
-"""MCP-Server (Model Context Protocol) für KI-Assistenten – nur lesend.
+"""MCP-Server (Model Context Protocol) für KI-Assistenten.
+
+Lesen mit jedem Token; die schreibenden Werkzeuge (Verteiler anlegen, Geräte hinzufügen, beschriften, verschieben, entfernen)
+sieht und darf nur ein Token mit Berechtigung „write“. Profile und Verteiler löschen geht nie über den MCP-Server.
+Jede Änderung zählt die Revision der Konfiguration hoch; ein offener Editor merkt das und lädt neu, statt zu überschreiben.
 
 Erreichbar unter POST /mcp (Streamable HTTP, zustandslos: jede Anfrage bekommt eine JSON-Antwort, kein SSE-Strom).
 Anmeldung nur mit einem API-Token (Authorization: Bearer pa_…), angelegt unter Einstellungen → KI-Assistenten (MCP).
@@ -8,10 +12,13 @@ Beispiel Claude Code:
     claude mcp add --transport http panelatlas http://panelatlas.local:8080/mcp --header "Authorization: Bearer pa_…"
 """
 import json
+import uuid
+
+from fastapi import HTTPException
 
 from .checks import run_checks, stats
 from .export import CAT_LABEL_EN, rows_table
-from .render import CAT_LABEL
+from .render import CAT_LABEL, layout
 from .version import VERSION
 
 PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
@@ -20,7 +27,12 @@ INSTRUCTIONS = (
     "DIN-rail rows, the devices on each row (MCBs/LS-Schalter, RCDs/FI, RCBOs, surge protection, meters, relays, terminals …) "
     "and per circuit its designation (e.g. F3), function (what it feeds, e.g. 'Steckdosen Küche'), room, phase and the RCD it "
     "sits behind. Boards are organised in profiles (one per house or customer). Call list_profiles first, then list_boards "
-    "or find_circuits. Widths are given in modules (TE, 17.5 mm). All tools are read-only. Answer in the user's language.")
+    "or find_circuits. Widths are given in modules (TE, 17.5 mm). Answer in the user's language.")
+INSTR_READ = " All tools are read-only (this token has no write permission)."
+INSTR_WRITE = (" This token may also change boards: create_board, update_board, add_device (from the catalog, see search_catalog), "
+               "update_devices (designation, function, room, phase, RCD, note), move_device and remove_device. Rows and positions "
+               "count from 1, from the left. Refer to devices by the id from get_board or by their designation (e.g. F3). Before "
+               "removing or moving devices, tell the user what you are about to change. Deleting profiles or boards is not possible.")
 
 ID = lambda d: {"type": "integer", "description": d}  # noqa: E731
 TOOLS = [
@@ -62,6 +74,56 @@ TOOLS = [
 for _t in TOOLS:
     _t["annotations"] = {"readOnlyHint": True, "openWorldHint": False}
 
+DEV = {"type": "string", "description": "Device id from get_board, or its designation (e.g. F3) if unique on the board"}
+FIELDS = {
+    "designation": {"type": "string", "description": "Designation/label, e.g. F3, Q1, K2"},
+    "function": {"type": "string", "description": "What the circuit feeds, e.g. 'Steckdosen Küche', 'Rollläden EG'"},
+    "room": {"type": "string", "description": "Room"},
+    "phase": {"type": "string", "enum": ["", "L1", "L2", "L3", "L1-L3"], "description": "Phase (outer conductor); empty = not assigned"},
+    "rcd": {"type": "string", "description": "RCD (FI) this circuit is behind: id or designation of an RCD on the same board; empty = none"},
+    "note": {"type": "string", "description": "Free note"},
+    "wires": {"type": "string", "description": "Conductors per terminal (MCB/RCBO/AFDD only), e.g. '2'"},
+}
+WRITE_TOOLS = [
+    dict(name="create_profile", title="Create profile", description="Create a new profile (house or customer) without password. Needs a token for all profiles.",
+         inputSchema={"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]},
+         annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False}),
+    dict(name="create_board", title="Create board",
+         description="Create an empty distribution board in a profile from a catalog enclosure (find one with search_catalog kind=enclosure).",
+         inputSchema={"type": "object", "properties": {"profile_id": ID("Profile id"), "name": {"type": "string", "description": "Name, e.g. 'UV Keller'"},
+                                                        "enclosure_id": ID("Catalog id of the enclosure"), "location": {"type": "string", "description": "Where it is installed"}},
+                      "required": ["profile_id", "name", "enclosure_id"]},
+         annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False}),
+    dict(name="update_board", title="Rename board", description="Change name and/or location of a board.",
+         inputSchema={"type": "object", "properties": {"board_id": ID("Board id"), "name": {"type": "string"}, "location": {"type": "string"}},
+                      "required": ["board_id"]},
+         annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}),
+    dict(name="add_device", title="Add device",
+         description="Put a catalog device on a DIN-rail row. Without position it goes to the right end of the row. Without designation the "
+                     "next free one is used (F…, Q…, K…, P…, X…). An MCB without rcd is assigned to the last RCD on that row, like in the editor. "
+                     "Returns the new device id and a warning if the row is now overfilled.",
+         inputSchema={"type": "object", "properties": dict({"board_id": ID("Board id"), "catalog_id": ID("Catalog id of the device (search_catalog)"),
+                                                            "row": ID("Row, from 1 (top)"), "position": ID("Position in the row, from 1 (left); default: append")},
+                                                           **FIELDS), "required": ["board_id", "catalog_id", "row"]},
+         annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False}),
+    dict(name="update_devices", title="Label devices",
+         description="Change designation, function, room, phase, RCD assignment, note or wires of one or more devices on a board in one step. "
+                     "Only the fields given are changed; an empty string clears a field.",
+         inputSchema={"type": "object", "properties": {"board_id": ID("Board id"), "updates": {
+             "type": "array", "description": "One entry per device", "items": {"type": "object", "properties": dict({"device": DEV}, **FIELDS), "required": ["device"]}}},
+             "required": ["board_id", "updates"]},
+         annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}),
+    dict(name="move_device", title="Move device", description="Move a device to another row and/or position (from 1, left). Devices to the right move up.",
+         inputSchema={"type": "object", "properties": {"board_id": ID("Board id"), "device": DEV, "row": ID("Target row, from 1"),
+                                                        "position": ID("Target position, from 1; default: end of the row")}, "required": ["board_id", "device", "row"]},
+         annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}),
+    dict(name="remove_device", title="Remove device",
+         description="Remove a device from a board. Circuits assigned to it (if it is an RCD) lose that assignment.",
+         inputSchema={"type": "object", "properties": {"board_id": ID("Board id"), "device": DEV}, "required": ["board_id", "device"]},
+         annotations={"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": False}),
+]
+WRITE_NAMES = {t["name"] for t in WRITE_TOOLS}
+
 TE = 17.5
 
 
@@ -76,6 +138,17 @@ ERR_EN = {
     "Profil nicht gefunden": "Profile not found",
     "Verteiler nicht gefunden": "Board not found",
     "query fehlt": "query missing",
+    "Dieses API-Token darf nur lesen": "This API token is read-only",
+    "Gerät nicht gefunden": "Device not found",
+    "Kennzeichnung ist mehrfach vergeben – bitte die Geräte-ID aus get_board angeben": "Designation is used more than once – please give the device id from get_board",
+    "Reihe gibt es in diesem Schrank nicht": "This enclosure has no such row",
+    "Katalogeintrag ist kein Gerät": "Catalog entry is not a device",
+    "Katalogeintrag ist kein Schrank": "Catalog entry is not an enclosure",
+    "FI nicht gefunden (Kennzeichnung oder ID eines FI-Schutzschalters auf diesem Verteiler)": "RCD not found (designation or id of an RCD on this board)",
+    "Außenleiter muss L1, L2, L3, L1-L3 oder leer sein": "Phase must be L1, L2, L3, L1-L3 or empty",
+    "Name fehlt": "Name missing",
+    "Mit diesem Token nur für ein Profil nicht möglich": "Not possible with a token limited to one profile",
+    "updates fehlt": "updates missing",
 }
 
 
@@ -116,6 +189,236 @@ def _board(c, tok, bid):
     return r
 
 
+# ------------------------------------------------------------------ Schreiben
+PREFIX_TAG = {"ls": "F", "rcd": "F", "rcbo": "F", "afdd": "F", "spd": "F", "switch": "Q", "relay": "K", "hlak": "X", "meter": "P"}
+PHASES = ("", "L1", "L2", "L3", "L1-L3")
+TEXT = ("function", "room", "note", "wires")
+
+
+def _write(tok):
+    if tok.get("scope") != "write":
+        raise ToolError("Dieses API-Token darf nur lesen")
+
+
+def _load(c, tok, args):
+    r = _board(c, tok, _int(args.get("board_id"), "board_id fehlt – zuerst list_boards aufrufen"))
+    return r, json.loads(r["data"])
+
+
+def _store(c, r, cfg, name=None):
+    from .main import normalize, store_config
+    try:
+        data = json.dumps(normalize(cfg), ensure_ascii=False)
+    except HTTPException as ex:
+        raise ToolError(str(ex.detail))
+    store_config(c, r["id"], name or r["name"], data)
+
+
+def _item(cfg, ref):
+    ref = str(ref or "").strip()
+    if not ref:
+        raise ToolError("Gerät nicht gefunden")
+    for it in cfg["items"]:
+        if it.get("id") == ref:
+            return it
+    hits = [it for it in cfg["items"] if (it.get("tag") or "").strip().lower() == ref.lower()]
+    if len(hits) > 1:
+        raise ToolError("Kennzeichnung ist mehrfach vergeben – bitte die Geräte-ID aus get_board angeben")
+    if not hits:
+        raise ToolError("Gerät nicht gefunden")
+    return hits[0]
+
+
+def _row(cfg, v):
+    n = len(layout(cfg)["rows"])
+    r = _int(v, "Reihe gibt es in diesem Schrank nicht") - 1
+    if not 0 <= r < n:
+        raise ToolError("Reihe gibt es in diesem Schrank nicht")
+    return r
+
+
+def _place(cfg, it, row, position=None):
+    """Gerät in Reihe row (0-basiert) an Position (1-basiert, None = hinten) einsortieren."""
+    items = cfg["items"]
+    if it in items:
+        items.remove(it)
+    it["row"] = row
+    in_row = [i for i in items if i.get("row", 0) == row]
+    k = None if position in (None, "") else _int(position, "Reihe gibt es in diesem Schrank nicht") - 1
+    if k is None or k >= len(in_row):
+        items.append(it)
+    else:
+        items.insert(items.index(in_row[max(0, k)]), it)
+
+
+def _next_tag(cfg, cat):
+    pre = PREFIX_TAG.get(cat)
+    if not pre:
+        return ""
+    import re
+    nums = [int(m.group(1)) for m in (re.match(rf"^{pre}(\d+)$", i.get("tag") or "") for i in cfg["items"]) if m]
+    return f"{pre}{(max(nums) if nums else 0) + 1}"
+
+
+def _auto_phase(cfg, it):
+    rc = next((i for i in cfg["items"] if i.get("id") == it.get("rcd_id")), None)
+    if not rc or (rc["dev"].get("poles") or 2) < 3 or rc.get("auto_phase") is False:
+        return
+    if (it["dev"].get("poles") or 1) >= 3:
+        it["phase"] = "L1-L3"
+        return
+    n = sum(1 for i in cfg["items"] if i is not it and i.get("rcd_id") == rc["id"] and (i["dev"].get("poles") or 1) < 3)
+    it["phase"] = ["L1", "L2", "L3"][n % 3]
+
+
+def _apply(cfg, it, f):
+    """Felder aus dem Werkzeugaufruf auf ein Gerät übertragen (nur übergebene Felder)."""
+    if "designation" in f:
+        it["tag"] = str(f["designation"] or "").strip()[:40]
+    for k in TEXT:
+        if k in f:
+            it[k] = str(f[k] or "").strip()[:300]
+    if "phase" in f:
+        ph = str(f["phase"] or "").strip().upper().replace("–", "-")
+        if ph not in PHASES:
+            raise ToolError("Außenleiter muss L1, L2, L3, L1-L3 oder leer sein")
+        it["phase"] = ph
+    if "rcd" in f:
+        ref = str(f["rcd"] or "").strip()
+        if not ref:
+            it["rcd_id"] = ""
+        else:
+            try:
+                rc = _item(cfg, ref)
+            except ToolError:
+                rc = None
+            if not rc or rc["dev"].get("category") != "rcd" or rc is it:
+                raise ToolError("FI nicht gefunden (Kennzeichnung oder ID eines FI-Schutzschalters auf diesem Verteiler)")
+            it["rcd_id"] = rc["id"]
+
+
+def _result(cfg, lang, **extra):
+    over = [dict(row=s["idx"] + 1, used_te=s["used_te"], total_te=s["total_te"]) for s in stats(cfg)["rows"] if s["used_te"] > s["total_te"] + 0.01]
+    out = dict(ok=True, **extra)
+    if over:
+        out["warning"] = ("Row overfilled – the devices do not fit on the DIN rail: " if lang == "en" else
+                          "Reihe überbelegt – die Geräte passen nicht auf die Hutschiene: ") + \
+            ", ".join(f"{o['row']} ({o['used_te']:g}/{o['total_te']:g} TE)" for o in over)
+    return out
+
+
+def t_create_profile(tok, args):
+    from .main import now
+    if tok.get("profile_id"):
+        raise ToolError("Mit diesem Token nur für ein Profil nicht möglich")
+    name = str(args.get("name") or "").strip()[:120]
+    if not name:
+        raise ToolError("Name fehlt")
+    with _db() as c:
+        cur = c.execute("INSERT INTO profiles(name, pw_hash, created) VALUES(?,?,?)", (name, None, now()))
+        return dict(ok=True, profile_id=cur.lastrowid)
+
+
+def t_create_board(tok, args):
+    from .main import cat_row, normalize, now, set_setting
+    import time
+    pid = _int(args.get("profile_id"), "profile_id fehlt – zuerst list_profiles aufrufen")
+    name = str(args.get("name") or "").strip()[:120]
+    if not name:
+        raise ToolError("Name fehlt")
+    with _db() as c:
+        _profiles(c, tok, pid)
+        e = c.execute("SELECT * FROM catalog WHERE id=?", (_int(args.get("enclosure_id"), "Katalogeintrag ist kein Schrank"),)).fetchone()
+        if not e or e["kind"] != "enclosure":
+            raise ToolError("Katalogeintrag ist kein Schrank")
+        cfg = normalize(dict(enclosure=cat_row(e), items=[], location=str(args.get("location") or "").strip()[:200]))
+        cur = c.execute("INSERT INTO configs(profile_id, name, data, updated) VALUES(?,?,?,?)", (pid, name, json.dumps(cfg, ensure_ascii=False), now()))
+        set_setting(c, "last_change", time.time())
+        return dict(ok=True, board_id=cur.lastrowid, rows=len(layout(cfg)["rows"]), te_per_row=cfg["enclosure"].get("te_per_row"))
+
+
+def t_update_board(tok, args):
+    with _db() as c:
+        r, cfg = _load(c, tok, args)
+        if "location" in args:
+            cfg["location"] = str(args.get("location") or "").strip()[:200]
+        name = str(args.get("name") or "").strip()[:120] or None
+        _store(c, r, cfg, name)
+    return dict(ok=True)
+
+
+def t_add_device(tok, args):
+    from .main import cat_row
+    lang = tok.get("lang", "de")
+    with _db() as c:
+        r, cfg = _load(c, tok, args)
+        e = c.execute("SELECT * FROM catalog WHERE id=?", (_int(args.get("catalog_id"), "Katalogeintrag ist kein Gerät"),)).fetchone()
+        if not e or e["kind"] != "device":
+            raise ToolError("Katalogeintrag ist kein Gerät")
+        d = cat_row(e)
+        for k in ("id", "kind", "custom"):
+            d.pop(k, None)
+        row = _row(cfg, args.get("row"))
+        it = dict(id=uuid.uuid4().hex[:10], row=row, dev=d, tag=_next_tag(cfg, d.get("category")), function="", room="", phase="", rcd_id="", note="")
+        _place(cfg, it, row, args.get("position"))
+        if d.get("category") == "ls" and "rcd" not in args:
+            rc = next((i for i in reversed(cfg["items"]) if i.get("row") == row and i["dev"].get("category") == "rcd" and i is not it), None)
+            if rc:
+                it["rcd_id"] = rc["id"]
+                _auto_phase(cfg, it)
+        _apply(cfg, it, {k: args[k] for k in FIELDS if k in args})
+        _store(c, r, cfg)
+    pos = next(x["pos"] for x in rows_table(cfg, lang) if x["id"] == it["id"])
+    return _result(cfg, lang, device_id=it["id"], designation=it["tag"] or None, row=row + 1, position=pos)
+
+
+def t_update_devices(tok, args):
+    ups = args.get("updates")
+    if isinstance(ups, dict):
+        ups = [ups]
+    if not isinstance(ups, list) or not ups:
+        raise ToolError("updates fehlt")
+    with _db() as c:
+        r, cfg = _load(c, tok, args)
+        changed = []
+        for u in ups[:300]:
+            if not isinstance(u, dict):
+                continue
+            it = _item(cfg, u.get("device"))
+            _apply(cfg, it, {k: u[k] for k in FIELDS if k in u})
+            changed.append(it["tag"] or it["id"])
+        _store(c, r, cfg)
+    return dict(ok=True, changed=changed)
+
+
+def t_move_device(tok, args):
+    lang = tok.get("lang", "de")
+    with _db() as c:
+        r, cfg = _load(c, tok, args)
+        it = _item(cfg, args.get("device"))
+        row = _row(cfg, args.get("row"))
+        _place(cfg, it, row, args.get("position"))
+        _store(c, r, cfg)
+    pos = next(x["pos"] for x in rows_table(cfg, lang) if x["id"] == it["id"])
+    return _result(cfg, lang, device=it["tag"] or it["id"], row=row + 1, position=pos)
+
+
+def t_remove_device(tok, args):
+    with _db() as c:
+        r, cfg = _load(c, tok, args)
+        it = _item(cfg, args.get("device"))
+        cfg["items"] = [i for i in cfg["items"] if i is not it]
+        freed = []
+        for i in cfg["items"]:
+            if i.get("rcd_id") == it["id"]:
+                i["rcd_id"] = ""
+                freed.append(i.get("tag") or i["id"])
+        _store(c, r, cfg)
+    d = it["dev"]
+    return _clean(dict(ok=True, removed=" ".join(x for x in (it.get("tag"), d.get("manufacturer"), d.get("article")) if x),
+                       unassigned_from_rcd=freed or None))
+
+
 def _clean(d):
     return {k: v for k, v in d.items() if v not in (None, "", [], {})}
 
@@ -135,7 +438,7 @@ def _rating(r):
 
 
 def _circuit(r, lang):
-    return _clean(dict(row=r["reihe"], pos=r["pos"], designation=r["tag"], function=r["function"], room=r["room"],
+    return _clean(dict(id=r["id"], row=r["reihe"], pos=r["pos"], designation=r["tag"], function=r["function"], room=r["room"],
                        device=" ".join(x for x in (r["manufacturer"], r["article"]) if x), name=r["name"],
                        category=r["category"], rating=_rating(r), poles=r["poles"] or None, phase=r["phase"],
                        rcd=r["rcd"], width_te=r["width_te"], note=r["note"], mark=r["mark"]))
@@ -262,7 +565,7 @@ def t_search_catalog(tok, args):
     return dict(total=len(out), items=out[:lim], truncated=len(out) > lim)
 
 
-HANDLERS = {t["name"]: globals()[f"t_{t['name']}"] for t in TOOLS}
+HANDLERS = {t["name"]: globals()[f"t_{t['name']}"] for t in TOOLS + WRITE_TOOLS}
 
 
 def call_tool(tok, name, args):
@@ -271,6 +574,8 @@ def call_tool(tok, name, args):
     if not fn:
         raise KeyError(name)
     try:
+        if name in WRITE_NAMES:
+            _write(tok)
         data = fn(tok, args if isinstance(args, dict) else {})
     except ToolError as ex:
         msg = str(ex)
@@ -292,11 +597,12 @@ def handle(tok, msg):
         want = str(params.get("protocolVersion") or "")
         return ok(dict(protocolVersion=want if want in PROTOCOLS else PROTOCOLS[1],
                        capabilities=dict(tools=dict(listChanged=False)),
-                       serverInfo=dict(name="panelatlas", title="PanelAtlas", version=VERSION), instructions=INSTRUCTIONS))
+                       serverInfo=dict(name="panelatlas", title="PanelAtlas", version=VERSION),
+                       instructions=INSTRUCTIONS + (INSTR_WRITE if tok.get("scope") == "write" else INSTR_READ)))
     if method == "ping":
         return ok({})
     if method == "tools/list":
-        return ok(dict(tools=TOOLS))
+        return ok(dict(tools=TOOLS + (WRITE_TOOLS if tok.get("scope") == "write" else [])))
     if method == "tools/call":
         try:
             return ok(call_tool(tok, params.get("name"), params.get("arguments") or {}))

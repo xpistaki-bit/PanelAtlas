@@ -59,6 +59,9 @@ def init():
         CREATE TABLE IF NOT EXISTS grants(token TEXT, profile_id INTEGER, created REAL);
         """)
         c.execute(apitokens.SCHEMA)
+        apitokens.migrate(c)
+        if "rev" not in {r["name"] for r in c.execute("PRAGMA table_info(configs)")}:
+            c.execute("ALTER TABLE configs ADD COLUMN rev INTEGER DEFAULT 0")
         if "avatar" not in {r["name"] for r in c.execute("PRAGMA table_info(profiles)")}:
             c.execute("ALTER TABLE profiles ADD COLUMN avatar TEXT")
         have = {(r["kind"], r["manufacturer"], r["article"]): r for r in c.execute("SELECT id, kind, manufacturer, article, data, custom FROM catalog")}
@@ -144,7 +147,7 @@ def load_config(c, request, cid):
 
 def config_payload(r, c, lang="de"):
     cfg = export.attach_images(c, json.loads(r["data"]))
-    return dict(id=r["id"], name=r["name"], profile_id=r["profile_id"], updated=r["updated"], data=cfg,
+    return dict(id=r["id"], name=r["name"], profile_id=r["profile_id"], updated=r["updated"], rev=r["rev"] or 0, data=cfg,
                 svg=render_svg(cfg, MEDIA, standalone=False), checks=run_checks(cfg, lang), stats=stats(cfg))
 
 
@@ -359,14 +362,22 @@ def config_get(cid: int, request: Request):
         return out
 
 
+def store_config(c, cid, name, data):
+    """Konfiguration speichern (Editor und MCP): Revision hochzählen, Änderung für die Auto-Sicherung merken."""
+    c.execute("UPDATE configs SET name=?, data=?, updated=?, rev=COALESCE(rev, 0)+1 WHERE id=?", (name, data, now(), cid))
+    set_setting(c, "last_change", time.time())
+
+
 @app.put("/api/configs/{cid}")
 def config_put(cid: int, request: Request, body: dict = Body(...)):
     with db() as c:
         r, p = load_config(c, request, cid)
+        # Wurde die Konfiguration inzwischen woanders geändert (anderes Fenster, KI-Assistent), nicht überschreiben
+        if body.get("rev") is not None and int(body["rev"]) != (r["rev"] or 0):
+            raise HTTPException(409, "Die Konfiguration wurde inzwischen an anderer Stelle geändert")
         name = (body.get("name") or r["name"]).strip()
         data = json.dumps(normalize(body["data"]), ensure_ascii=False) if "data" in body else r["data"]
-        c.execute("UPDATE configs SET name=?, data=?, updated=? WHERE id=?", (name, data, now(), cid))
-        set_setting(c, "last_change", time.time())
+        store_config(c, cid, name, data)
         out = config_payload(c.execute("SELECT * FROM configs WHERE id=?", (cid,)).fetchone(), c, lang_of(request))
         out["profile_name"] = p["name"]
         return out
@@ -890,7 +901,7 @@ def tokens_create(request: Request, body: dict = Body(...)):
         guard_admin(c, request)
         try:
             pid = int(body.get("profile_id") or 0) or None
-            tok, tid = apitokens.create(c, body.get("name"), pid, body.get("days") or 0, lang_of(request))
+            tok, tid = apitokens.create(c, body.get("name"), pid, body.get("days") or 0, lang_of(request), body.get("scope") or "read")
         except (TypeError, ValueError):
             raise HTTPException(400, "Profil nicht gefunden")
         except apitokens.TokenError as ex:
@@ -958,6 +969,8 @@ def mcp_other():
 
 ERR_EN = {
     "Bitte einen Namen für das Token angeben": "Please enter a name for the token", "Unbekannte Gültigkeit": "Unknown validity",
+    "Unbekannte Berechtigung": "Unknown permission",
+    "Die Konfiguration wurde inzwischen an anderer Stelle geändert": "The configuration was changed elsewhere in the meantime",
     "Zu viele API-Tokens – bitte alte löschen": "Too many API tokens – please delete old ones",
     "Profil nicht gefunden": "Profile not found", "Anmeldung für dieses Profil erforderlich": "Sign-in required for this profile",
     "Admin-Anmeldung erforderlich (unter Einstellungen anmelden)": "Admin sign-in required (sign in under Settings)",
