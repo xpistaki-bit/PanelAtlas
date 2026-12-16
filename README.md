@@ -256,7 +256,10 @@ Tools: `list_profiles`, `list_boards` (boards of a profile with used/free module
 boards), `board_problems` (open findings of the board check) and `search_catalog`. Tokens with **read and change**
 also get `create_profile`, `create_board`, `update_board`, `add_device` (from the catalog; the next free designation,
 RCD and phase are filled in like in the editor), `update_devices` (designation, function, room, phase, RCD, note –
-several devices at once), `move_device` and `remove_device`. Adding devices to a full row works but returns a warning.
+several devices at once), `move_device` and `remove_device`. Tokens for all profiles with **read and change** can also extend the catalog:
+`create_catalog_item` (device or enclosure, including the drawn front: operating element, symbol, LED, front print)
+and `update_catalog_item`. New entries count as your own catalog entries and are part of backups; catalog entries
+cannot be deleted through MCP. Adding devices to a full row works but returns a warning.
 Profiles and boards can never be deleted through MCP. An editor open in the browser notices changes made by an
 assistant and reloads instead of overwriting them. A token limited to one profile sees nothing else. With "all profiles" password-protected profiles are readable too. Only a
 hash of the token is stored; tokens are not part of backups. Requests from a browser of another origin are refused.
