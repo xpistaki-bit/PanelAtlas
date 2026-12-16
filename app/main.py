@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
 
-from . import backup, catalog_io, cloud, export, render, updater
+from . import apitokens, backup, catalog_io, cloud, export, render, updater
 from .checks import run_checks, stats
 from .render import render_svg
 from .version import REPO_URL, VERSION
@@ -58,6 +58,7 @@ def init():
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
         CREATE TABLE IF NOT EXISTS grants(token TEXT, profile_id INTEGER, created REAL);
         """)
+        c.execute(apitokens.SCHEMA)
         if "avatar" not in {r["name"] for r in c.execute("PRAGMA table_info(profiles)")}:
             c.execute("ALTER TABLE profiles ADD COLUMN avatar TEXT")
         have = {(r["kind"], r["manufacturer"], r["article"]): r for r in c.execute("SELECT id, kind, manufacturer, article, data, custom FROM catalog")}
@@ -875,7 +876,89 @@ def update_status(request: Request):
 updater.background()
 
 
+# ------------------------------------------------------------------ API-Tokens und MCP-Server für KI-Assistenten (nur lesend)
+@app.get("/api/tokens")
+def tokens_list(request: Request):
+    with db() as c:
+        guard_admin(c, request)
+        return dict(tokens=apitokens.listing(c), days=apitokens.DAYS)
+
+
+@app.post("/api/tokens")
+def tokens_create(request: Request, body: dict = Body(...)):
+    with db() as c:
+        guard_admin(c, request)
+        try:
+            pid = int(body.get("profile_id") or 0) or None
+            tok, tid = apitokens.create(c, body.get("name"), pid, body.get("days") or 0, lang_of(request))
+        except (TypeError, ValueError):
+            raise HTTPException(400, "Profil nicht gefunden")
+        except apitokens.TokenError as ex:
+            raise HTTPException(400, str(ex))
+    return dict(id=tid, token=tok)
+
+
+@app.delete("/api/tokens/{tid}")
+def tokens_delete(tid: int, request: Request):
+    with db() as c:
+        guard_admin(c, request)
+        apitokens.revoke(c, tid)
+    return dict(ok=True)
+
+
+def _bearer(request):
+    h = request.headers.get("authorization") or ""
+    return h[7:].strip() if h[:7].lower() == "bearer " else None
+
+
+_mcp_fail = {}
+
+
+@app.post("/mcp")
+async def mcp_post(request: Request):
+    from urllib.parse import urlsplit
+
+    from fastapi.concurrency import run_in_threadpool
+
+    from . import mcp
+    origin = request.headers.get("origin")
+    if origin and urlsplit(origin).netloc != request.headers.get("host"):  # Schutz vor DNS-Rebinding aus dem Browser
+        return JSONResponse({"error": "Origin nicht erlaubt"}, status_code=403)
+    raw = _bearer(request)
+    ip = request.client.host if request.client else ""
+    # einfache Bremse gegen Durchprobieren: höchstens 20 Fehlversuche je Adresse und 10 Minuten
+    fails = [t for t in _mcp_fail.get(ip, []) if time.time() - t < 600]
+    if len(fails) >= 20:
+        return JSONResponse({"error": "Zu viele Fehlversuche, bitte später erneut versuchen"}, status_code=429)
+
+    def find():
+        with db() as c:
+            return apitokens.lookup(c, raw, ip) if raw else None
+    tok = await run_in_threadpool(find)
+    if not tok:
+        if raw:
+            _mcp_fail[ip] = fails + [time.time()]
+        return JSONResponse({"error": "API-Token nötig (Authorization: Bearer pa_…), anzulegen unter Einstellungen → KI-Assistenten (MCP)"},
+                            status_code=401, headers={"WWW-Authenticate": "Bearer"})
+    try:
+        body = await request.json()
+    except ValueError:
+        return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}, status_code=400)
+    if isinstance(body, list):
+        out = [r for r in [await run_in_threadpool(mcp.handle, tok, m) for m in body] if r is not None]
+        return JSONResponse(out) if out else Response(status_code=202)
+    res = await run_in_threadpool(mcp.handle, tok, body)
+    return JSONResponse(res) if res is not None else Response(status_code=202)
+
+
+@app.api_route("/mcp", methods=["GET", "DELETE"])
+def mcp_other():
+    return Response(status_code=405, headers={"Allow": "POST"})
+
+
 ERR_EN = {
+    "Bitte einen Namen für das Token angeben": "Please enter a name for the token", "Unbekannte Gültigkeit": "Unknown validity",
+    "Zu viele API-Tokens – bitte alte löschen": "Too many API tokens – please delete old ones",
     "Profil nicht gefunden": "Profile not found", "Anmeldung für dieses Profil erforderlich": "Sign-in required for this profile",
     "Admin-Anmeldung erforderlich (unter Einstellungen anmelden)": "Admin sign-in required (sign in under Settings)",
     "Konfiguration nicht gefunden": "Configuration not found", "Falsches Passwort": "Wrong password", "Name fehlt": "Name missing",
