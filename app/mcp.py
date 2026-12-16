@@ -32,7 +32,10 @@ INSTR_READ = " All tools are read-only (this token has no write permission)."
 INSTR_WRITE = (" This token may also change boards: create_board, update_board, add_device (from the catalog, see search_catalog), "
                "update_devices (designation, function, room, phase, RCD, note), move_device and remove_device. Rows and positions "
                "count from 1, from the left. Refer to devices by the id from get_board or by their designation (e.g. F3). Before "
-               "removing or moving devices, tell the user what you are about to change. Deleting profiles or boards is not possible.")
+               "removing or moving devices, tell the user what you are about to change. Deleting profiles or boards is not possible. "
+               "If a device or enclosure is missing in the catalog, search_catalog first, then create it with create_catalog_item "
+               "(dimensions from the manufacturer's data sheet; set verified=false and say so in note if they are estimated) and fix "
+               "entries with update_catalog_item. Catalog entries cannot be deleted here.")
 
 ID = lambda d: {"type": "integer", "description": d}  # noqa: E731
 TOOLS = [
@@ -122,6 +125,51 @@ WRITE_TOOLS = [
          inputSchema={"type": "object", "properties": {"board_id": ID("Board id"), "device": DEV}, "required": ["board_id", "device"]},
          annotations={"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": False}),
 ]
+LOOK = {"type": "object", "description": "Drawn front of the device in the editor (optional)", "properties": {
+    "actuator": {"type": "string", "enum": ["lever", "slide", "button", "rotary", "none"], "description": "Operating element"},
+    "actuator_pos": {"type": "string", "enum": ["left", "center", "right"]},
+    "actuator_color": {"type": "string", "enum": ["black", "grey", "white", "red", "blue", "green", "yellow", "orange"]},
+    "symbol": {"type": "string", "enum": ["", "relay", "contactor", "timer", "bell", "transformer", "socket", "lamp"]},
+    "led": {"type": "string", "enum": ["", "black", "grey", "white", "red", "blue", "green", "yellow", "orange"], "description": "Status LED colour, empty = none"},
+    "text1": {"type": "string", "description": "Print on the front, line 1 (short)"},
+    "text2": {"type": "string", "description": "Print on the front, line 2 (short)"},
+    "window": {"type": "boolean", "description": "Inspection window"},
+    "show_rating": {"type": "boolean", "description": "Print the rating (e.g. B16) on the front"}}}
+CAT_PROPS = {
+    "manufacturer": {"type": "string"}, "series": {"type": "string"}, "article": {"type": "string", "description": "Article / type number, unique per manufacturer"},
+    "name": {"type": "string", "description": "Description, e.g. 'LS-Schalter B16, 1-polig, 6 kA'"},
+    "note": {"type": "string", "description": "Hint, e.g. source of the dimensions"},
+    "verified": {"type": "boolean", "description": "Dimensions checked against the data sheet (default true); false shows the entry as unchecked"},
+    "order_no": {"type": "string", "description": "Order number / EAN"},
+    "category": {"type": "string", "enum": ["ls", "rcd", "rcbo", "afdd", "spd", "switch", "relay", "meter", "terminal", "hlak", "blank", "other"],
+                 "description": "Device only: ls=MCB, rcd=RCD, rcbo=RCBO, afdd=AFDD, spd=surge protection, switch, relay=switching device/smart home, meter, terminal, hlak=main terminal, blank, other"},
+    "width_mm": {"type": "number", "description": "Width in mm (device: 17.5 per module; enclosure: outer width)"},
+    "width_te": {"type": "number", "description": "Device only: width in modules (TE) instead of width_mm"},
+    "height_mm": {"type": "number", "description": "Height in mm (device default 85)"},
+    "depth_mm": {"type": "number"},
+    "poles": {"type": "integer", "description": "Device only"}, "current_a": {"type": "number", "description": "Device only: rated current in A"},
+    "characteristic": {"type": "string", "description": "Device only: B, C, D, K …"},
+    "rcd_ma": {"type": "number", "description": "Device only: rated residual current in mA (RCD/RCBO)"}, "rcd_type": {"type": "string", "description": "Device only: A, F, B, AC …"},
+    "color": {"type": "string", "enum": ["", "blue", "pe", "brown", "black"], "description": "Terminal only: grey (empty), blue (N), pe (green-yellow), brown, black"},
+    "look": LOOK,
+    "rows": {"type": "integer", "description": "Enclosure only: number of DIN-rail rows"}, "fields": {"type": "integer", "description": "Enclosure only: fields side by side (default 1)"},
+    "te_per_row": {"type": "integer", "description": "Enclosure only: modules per row and field"}, "row_pitch_mm": {"type": "number", "description": "Enclosure only: row spacing (default 125)"},
+    "mount": {"type": "string", "enum": ["AP", "UP", "HW"], "description": "Enclosure only: surface (AP), flush (UP), cavity wall (HW)"},
+}
+WRITE_TOOLS += [
+    dict(name="create_catalog_item", title="Create catalog entry",
+         description="Add a device or enclosure to the catalog so it can be placed with add_device / create_board. Device: needs article, "
+                     "category and width (width_mm or width_te). Enclosure: needs article, width_mm, height_mm, rows and te_per_row. "
+                     "Fails if manufacturer + article already exist (then use update_catalog_item). Needs a token for all profiles.",
+         inputSchema={"type": "object", "properties": dict({"kind": {"type": "string", "enum": ["device", "enclosure"]}}, **CAT_PROPS),
+                      "required": ["kind", "article"]},
+         annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False}),
+    dict(name="update_catalog_item", title="Change catalog entry",
+         description="Change fields of a catalog entry (id from search_catalog). Only the given fields change; look is merged. Boards that already "
+                     "use the device keep their copy; new placements use the changed data. Needs a token for all profiles.",
+         inputSchema={"type": "object", "properties": dict({"catalog_id": ID("Catalog id")}, **CAT_PROPS), "required": ["catalog_id"]},
+         annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}),
+]
 WRITE_NAMES = {t["name"] for t in WRITE_TOOLS}
 
 TE = 17.5
@@ -149,6 +197,12 @@ ERR_EN = {
     "Name fehlt": "Name missing",
     "Mit diesem Token nur für ein Profil nicht möglich": "Not possible with a token limited to one profile",
     "updates fehlt": "updates missing",
+    "Art muss device oder enclosure sein": "kind must be device or enclosure",
+    "Artikelnummer fehlt": "article missing",
+    "Breite fehlt (width_mm oder width_te)": "Width missing (width_mm or width_te)",
+    "Schrank braucht width_mm, height_mm, rows und te_per_row": "Enclosure needs width_mm, height_mm, rows and te_per_row",
+    "Katalogeintrag nicht gefunden": "Catalog entry not found",
+    "Mit diesem Token nur für ein Profil nicht möglich (der Katalog gilt für alle Profile)": "Not possible with a token limited to one profile (the catalog is shared by all profiles)",
 }
 
 
@@ -417,6 +471,143 @@ def t_remove_device(tok, args):
     d = it["dev"]
     return _clean(dict(ok=True, removed=" ".join(x for x in (it.get("tag"), d.get("manufacturer"), d.get("article")) if x),
                        unassigned_from_rcd=freed or None))
+
+
+# ------------------------------------------------------------------ Katalog schreiben
+LOOK_ENUM = {k: v["enum"] for k, v in LOOK["properties"].items() if "enum" in v}
+CAT_ENUM = {k: CAT_PROPS[k]["enum"] for k in ("category", "color", "mount")}
+
+
+def _num(args, k, lo, hi, integer=False):
+    v = args.get(k)
+    if v in (None, ""):
+        return None
+    try:
+        v = float(str(v).replace(",", "."))
+    except ValueError:
+        raise ToolError(f"{k}: Zahl erwartet")
+    if not lo <= v <= hi:
+        raise ToolError(f"{k}: Wert außerhalb {lo:g}–{hi:g}")
+    return int(round(v)) if integer else round(v, 2)
+
+
+def _look(old, new):
+    if not isinstance(new, dict):
+        return old
+    look = dict(old or {})
+    for k, v in new.items():
+        if k in LOOK_ENUM:
+            v = str(v or "")
+            if v not in LOOK_ENUM[k]:
+                raise ToolError(f"look.{k}: erlaubt sind {', '.join(x or '(leer)' for x in LOOK_ENUM[k])}")
+            look[k] = v
+        elif k in ("text1", "text2"):
+            look[k] = str(v or "").strip()[:14]
+        elif k in ("window", "show_rating"):
+            look[k] = bool(v)
+    return look
+
+
+def _cat_data(kind, args, data):
+    """Übergebene Felder geprüft in data (dict des Katalogeintrags) übernehmen."""
+    for k in ("category", "color", "mount"):
+        if k in args:
+            v = str(args[k] or "").strip()
+            v = v.upper() if k == "mount" else v.lower()
+            if v not in CAT_ENUM[k]:
+                raise ToolError(f"{k}: erlaubt sind {', '.join(x or '(leer)' for x in CAT_ENUM[k])}")
+            data[k] = v
+    for k in ("note", "order_no", "characteristic", "rcd_type"):
+        if k in args:
+            data[k] = str(args[k] or "").strip()[:300 if k == "note" else 40]
+    if "verified" in args:
+        data["verified"] = bool(args["verified"])
+    if kind == "device":
+        w = _num(args, "width_mm", 2, 400)
+        te = _num(args, "width_te", 0.25, 24)
+        if w or te:
+            data["width_mm"] = w or round(te * TE, 2)
+        for k, lo, hi, i in (("height_mm", 10, 400, False), ("depth_mm", 10, 300, False), ("poles", 1, 5, True), ("current_a", 0, 6300, False),
+                             ("rcd_ma", 1, 3000, False)):
+            if k in args:
+                data[k] = _num(args, k, lo, hi, i)
+        if "look" in args:
+            data["look"] = _look(data.get("look"), args["look"])
+    else:
+        for k, lo, hi, i in (("width_mm", 100, 3000, False), ("height_mm", 100, 3000, False), ("depth_mm", 30, 1000, False), ("rows", 1, 30, True),
+                             ("fields", 1, 10, True), ("te_per_row", 1, 60, True), ("row_pitch_mm", 60, 400, False)):
+            if k in args:
+                data[k] = _num(args, k, lo, hi, i)
+    return data
+
+
+def _cat_out(c, iid):
+    from .main import cat_row
+    d = cat_row(c.execute("SELECT * FROM catalog WHERE id=?", (iid,)).fetchone())
+    w = d.get("width_mm") or 0
+    return _clean(dict(id=d["id"], kind=d["kind"], manufacturer=d["manufacturer"], series=d["series"], article=d["article"], name=d["name"],
+                       category=d.get("category"), width_mm=w or None, width_te=round(w / TE, 2) if d["kind"] == "device" and w else None,
+                       height_mm=d.get("height_mm"), poles=d.get("poles"), current_a=d.get("current_a"), characteristic=d.get("characteristic"),
+                       rcd_ma=d.get("rcd_ma"), rows=d.get("rows"), te_per_row=d.get("te_per_row"), verified=d.get("verified"), look=d.get("look")))
+
+
+def _cat_guard(tok):
+    if tok.get("profile_id"):
+        raise ToolError("Mit diesem Token nur für ein Profil nicht möglich (der Katalog gilt für alle Profile)")
+
+
+def t_create_catalog_item(tok, args):
+    import time
+
+    from .main import set_setting
+    _cat_guard(tok)
+    kind = str(args.get("kind") or "").strip().lower()
+    if kind not in ("device", "enclosure"):
+        raise ToolError("Art muss device oder enclosure sein")
+    art = str(args.get("article") or "").strip()[:80]
+    if not art:
+        raise ToolError("Artikelnummer fehlt")
+    man = str(args.get("manufacturer") or "").strip()[:80]
+    base = dict(category="other", height_mm=85, poles=1, verified=True, source="MCP") if kind == "device" else \
+        dict(fields=1, row_pitch_mm=125, mount="AP", verified=True, source="MCP")
+    data = _cat_data(kind, args, base)
+    if kind == "device" and not data.get("width_mm"):
+        raise ToolError("Breite fehlt (width_mm oder width_te)")
+    if kind == "enclosure" and not all(data.get(k) for k in ("width_mm", "height_mm", "rows", "te_per_row")):
+        raise ToolError("Schrank braucht width_mm, height_mm, rows und te_per_row")
+    with _db() as c:
+        old = c.execute("SELECT id FROM catalog WHERE kind=? AND lower(manufacturer)=lower(?) AND lower(article)=lower(?)", (kind, man, art)).fetchone()
+        if old:
+            raise ToolError(f"Eintrag gibt es schon (catalog_id {old['id']}) – zum Ändern update_catalog_item benutzen")
+        cur = c.execute("INSERT INTO catalog(kind, manufacturer, series, article, name, data, custom) VALUES(?,?,?,?,?,?,1)",
+                        (kind, man, str(args.get("series") or "").strip()[:80], art, str(args.get("name") or "").strip()[:200],
+                         json.dumps(data, ensure_ascii=False)))
+        set_setting(c, "last_change", time.time())
+        return dict(ok=True, item=_cat_out(c, cur.lastrowid))
+
+
+def t_update_catalog_item(tok, args):
+    import time
+
+    from .main import set_setting
+    _cat_guard(tok)
+    iid = _int(args.get("catalog_id"), "Katalogeintrag nicht gefunden")
+    with _db() as c:
+        r = c.execute("SELECT * FROM catalog WHERE id=?", (iid,)).fetchone()
+        if not r:
+            raise ToolError("Katalogeintrag nicht gefunden")
+        data = _cat_data(r["kind"], args, json.loads(r["data"]))
+        vals = {k: str(args[k] or "").strip()[:200 if k == "name" else 80] if k in args else r[k] for k in ("manufacturer", "series", "article", "name")}
+        if not vals["article"]:
+            raise ToolError("Artikelnummer fehlt")
+        dup = c.execute("SELECT id FROM catalog WHERE kind=? AND lower(manufacturer)=lower(?) AND lower(article)=lower(?) AND id<>?",
+                        (r["kind"], vals["manufacturer"], vals["article"], iid)).fetchone()
+        if dup:
+            raise ToolError(f"Eintrag gibt es schon (catalog_id {dup['id']}) – zum Ändern update_catalog_item benutzen")
+        c.execute("UPDATE catalog SET manufacturer=?, series=?, article=?, name=?, data=? WHERE id=?",
+                  (vals["manufacturer"], vals["series"], vals["article"], vals["name"], json.dumps(data, ensure_ascii=False), iid))
+        set_setting(c, "last_change", time.time())
+        return dict(ok=True, item=_cat_out(c, iid))
 
 
 def _clean(d):
