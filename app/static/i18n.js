@@ -238,7 +238,6 @@ window.I18N_EN = {
   "Seite {a} von {b}": "Page {a} of {b}",
   "{n} Seiten": "{n} pages",
   "KI-Assistenten (MCP)": "AI assistants (MCP)",
-  "KI-Assistenten wie Claude, ChatGPT oder LM Studio können über den MCP-Server Fragen zu deinen Verteilern beantworten, z. B. „Welche Sicherung ist für die Küche?“ oder „Wo ist noch Platz für einen FI?“. Nur lesend, Adresse {u}, Anmeldung mit einem Token.": "AI assistants such as Claude, ChatGPT or LM Studio can answer questions about your distribution boards through the MCP server, e.g. “Which breaker feeds the kitchen?” or “Where is room for another RCD?”. Read-only, address {u}, signed in with a token.",
   "Zugriff": "Access",
   "Angelegt": "Created",
   "Zuletzt benutzt": "Last used",
@@ -262,5 +261,12 @@ window.I18N_EN = {
   "Andere MCP-Clients (JSON)": "Other MCP clients (JSON)",
   "Adresse des MCP-Servers: {u}. Erreicht der Assistent PanelAtlas nicht über diese Adresse, die IP des Containers einsetzen.": "MCP server address: {u}. If the assistant cannot reach PanelAtlas at this address, use the container's IP.",
   "Kopiert": "Copied",
-  "Markiert – mit Strg+C kopieren": "Selected – copy with Ctrl+C"
+  "Markiert – mit Strg+C kopieren": "Selected – copy with Ctrl+C",
+  "KI-Assistenten wie Claude, ChatGPT oder LM Studio können über den MCP-Server Fragen zu deinen Verteilern beantworten, z. B. „Welche Sicherung ist für die Küche?“ oder „Wo ist noch Platz für einen FI?“. Adresse {u}, Anmeldung mit einem Token, das nur lesen oder auch ändern darf.": "AI assistants such as Claude, ChatGPT or LM Studio can answer questions about your distribution boards through the MCP server, e.g. “Which breaker feeds the kitchen?” or “Where is room for another RCD?”. Address {u}, signed in with a token that may only read or also change.",
+  "Berechtigung": "Permission",
+  "nur lesen": "read only",
+  "lesen und ändern": "read and change",
+  "„Lesen und ändern“ erlaubt dem Assistenten, Verteiler anzulegen und Geräte hinzuzufügen, zu beschriften, zu verschieben und zu entfernen. Profile und Verteiler löschen kann er nie. Mit „alle Profile“ sind auch passwortgeschützte Profile erreichbar.": "“Read and change” lets the assistant create boards and add, label, move and remove devices. It can never delete profiles or boards. With “all profiles” password-protected profiles are reachable too.",
+  "Der Verteiler wurde inzwischen woanders geändert (z. B. von einem KI-Assistenten). Die aktuelle Fassung wird geladen.": "The board was changed elsewhere in the meantime (e.g. by an AI assistant). Loading the current version.",
+  "Der Verteiler wurde inzwischen geändert und neu geladen.": "The board was changed in the meantime and has been reloaded."
 };

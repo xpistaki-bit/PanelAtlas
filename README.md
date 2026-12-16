@@ -237,13 +237,14 @@ Optionally the app backs up automatically once a day when something has changed.
 
 ## AI assistants (MCP)
 
-PanelAtlas has a read-only MCP server at `/mcp` (Model Context Protocol, Streamable HTTP). Claude Code, Claude
+PanelAtlas has an MCP server at `/mcp` (Model Context Protocol, Streamable HTTP). Claude Code, Claude
 Desktop, LM Studio and other MCP clients can answer questions straight from your documentation, such as "which
 breaker feeds the kitchen sockets?", "which boards have circuits without an RCD?" or "is there room for another
-2-module device in the sub-distribution board?".
+2-module device in the sub-distribution board?". With a token that may also change, the assistant can document
+for you: "add a B16 for the garage in row 2", "label F3 to F7 like this: …", "move the surge protection to row 1".
 
 Set up: **Settings → AI assistants (MCP) → + Create token**. Choose a name, whether the token may read all profiles
-or only one, and how long it is valid. The token (`pa_…`) is shown once, together with a ready-to-copy command for
+or only one, how long it is valid and its permission: **read only** or **read and change**. The token (`pa_…`) is shown once, together with a ready-to-copy command for
 Claude Code and a JSON snippet for other clients:
 
 ```bash
@@ -252,8 +253,12 @@ claude mcp add --transport http panelatlas http://<container-ip>:8080/mcp --head
 
 Tools: `list_profiles`, `list_boards` (boards of a profile with used/free modules and check results), `get_board`
 (every row with its devices, designation, function, room, rating, phase and RCD), `find_circuits` (search across all
-boards), `board_problems` (open findings of the board check) and `search_catalog`. All tools only read; a token
-limited to one profile sees nothing else. With "all profiles" password-protected profiles are readable too. Only a
+boards), `board_problems` (open findings of the board check) and `search_catalog`. Tokens with **read and change**
+also get `create_profile`, `create_board`, `update_board`, `add_device` (from the catalog; the next free designation,
+RCD and phase are filled in like in the editor), `update_devices` (designation, function, room, phase, RCD, note –
+several devices at once), `move_device` and `remove_device`. Adding devices to a full row works but returns a warning.
+Profiles and boards can never be deleted through MCP. An editor open in the browser notices changes made by an
+assistant and reloads instead of overwriting them. A token limited to one profile sees nothing else. With "all profiles" password-protected profiles are readable too. Only a
 hash of the token is stored; tokens are not part of backups. Requests from a browser of another origin are refused.
 
 ## Version and updates
