@@ -235,6 +235,27 @@ Optionally the app backs up automatically once a day when something has changed.
 - The app speaks plain HTTP. For access from outside the local network, put a reverse proxy with TLS in front.
 - Configured backup targets also receive the data of password-protected profiles.
 
+## AI assistants (MCP)
+
+PanelAtlas has a read-only MCP server at `/mcp` (Model Context Protocol, Streamable HTTP). Claude Code, Claude
+Desktop, LM Studio and other MCP clients can answer questions straight from your documentation, such as "which
+breaker feeds the kitchen sockets?", "which boards have circuits without an RCD?" or "is there room for another
+2-module device in the sub-distribution board?".
+
+Set up: **Settings → AI assistants (MCP) → + Create token**. Choose a name, whether the token may read all profiles
+or only one, and how long it is valid. The token (`pa_…`) is shown once, together with a ready-to-copy command for
+Claude Code and a JSON snippet for other clients:
+
+```bash
+claude mcp add --transport http panelatlas http://<container-ip>:8080/mcp --header "Authorization: Bearer pa_…"
+```
+
+Tools: `list_profiles`, `list_boards` (boards of a profile with used/free modules and check results), `get_board`
+(every row with its devices, designation, function, room, rating, phase and RCD), `find_circuits` (search across all
+boards), `board_problems` (open findings of the board check) and `search_catalog`. All tools only read; a token
+limited to one profile sees nothing else. With "all profiles" password-protected profiles are readable too. Only a
+hash of the token is stored; tokens are not part of backups. Requests from a browser of another origin are refused.
+
 ## Version and updates
 
 The running version is shown at the top right of the interface, next to a link to this repository. The app

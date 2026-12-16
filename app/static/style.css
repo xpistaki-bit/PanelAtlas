@@ -196,3 +196,7 @@ details.adv summary{cursor:pointer;color:var(--mute);font-size:13px}
 .lblprev.all{max-height:70vh;overflow:auto}
 .lpage+.lpage{margin-top:12px}
 .lpage small{display:block;color:var(--mute);margin:0 0 4px}
+/* KI-Assistenten (MCP) */
+table.toks td small{color:var(--mute)}
+.tokshow{display:flex;gap:8px;align-items:flex-start;background:var(--soft,#f4f3ee);border:1px solid var(--line);border-radius:6px;padding:8px;margin:4px 0 10px}
+.tokshow .mono,.tokshow pre{flex:1;min-width:0;word-break:break-all;white-space:pre-wrap;margin:0;font-size:12.5px;user-select:all}

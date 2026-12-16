@@ -842,6 +842,51 @@ async function runUpdate(target) {
   setTimeout(tick, 2000);
 }
 
+/* ---------------------------------------------------------------- KI-Assistenten (MCP) */
+async function drawMcp() {
+  const box = $('#mcpbox'); if (!box) return;
+  let r, profs;
+  try { [r, profs] = await Promise.all([api('GET', '/api/tokens'), api('GET', '/api/profiles')]); }
+  catch (e) { box.innerHTML = `<div class="info">${h(e.message)}</div>`; return; }
+  const url = location.origin + '/mcp';
+  const when = ts => ts ? new Date(ts * 1000).toLocaleDateString(loc()) : '–';
+  box.innerHTML = `<p class="sub" style="margin-bottom:8px">${t('KI-Assistenten wie Claude, ChatGPT oder LM Studio können über den MCP-Server Fragen zu deinen Verteilern beantworten, z. B. „Welche Sicherung ist für die Küche?“ oder „Wo ist noch Platz für einen FI?“. Nur lesend, Adresse {u}, Anmeldung mit einem Token.', { u: url })}</p>
+    ${r.tokens.length ? `<table class="toks"><tr><th>${t('Name')}</th><th>${t('Zugriff')}</th><th>${t('Angelegt')}</th><th>${t('Zuletzt benutzt')}</th><th>${t('Gültig bis')}</th><th></th></tr>
+      ${r.tokens.map(x => `<tr><td><b>${h(x.name)}</b><br><small class="mono">${h(x.prefix)}…</small></td><td>${x.profile_id ? h(x.profile || '') : t('alle Profile')}</td>
+        <td>${when(x.created)}</td><td>${x.last_used ? when(x.last_used) + (x.last_ip ? ' · ' + h(x.last_ip) : '') : t('noch nie')}</td>
+        <td>${x.expires ? (x.expired ? `<span class="badge err">${t('abgelaufen')}</span>` : when(x.expires)) : t('unbegrenzt')}</td>
+        <td class="act"><button class="sm danger" data-tokdel="${x.id}">${t('Löschen')}</button></td></tr>`).join('')}</table>` : ''}
+    <div class="row" style="margin-top:8px"><button id="toknew">${t('+ Token anlegen')}</button></div>`;
+  $$('[data-tokdel]', box).forEach(b => b.onclick = async () => {
+    if (!await dialog(t('Token löschen'), `<p>${t('Assistenten, die dieses Token benutzen, haben danach keinen Zugriff mehr.')}</p>`, { ok: t('Löschen') })) return;
+    try { await api('DELETE', '/api/tokens/' + b.dataset.tokdel); drawMcp(); } catch (e) { toast(e.message, true); }
+  });
+  $('#toknew').onclick = async () => {
+    const res = await dialog(t('Token für KI-Assistenten anlegen'), `<label>${t('Name')}</label><input name="name" required placeholder="${t('z. B. Claude auf dem Laptop')}">
+      <div class="two"><div><label>${t('Zugriff')}</label><select name="profile_id"><option value="">${t('alle Profile')}</option>${profs.map(p => `<option value="${p.id}">${h(p.name)}</option>`).join('')}</select></div>
+      <div><label>${t('Gültigkeit')}</label><select name="days">${r.days.map(d => `<option value="${d}">${d ? t('{n} Tage', { n: d }) : t('unbegrenzt')}</option>`).join('')}</select></div></div>
+      <div class="info">${t('Das Token erlaubt nur Lesen. Mit „alle Profile“ sind auch passwortgeschützte Profile lesbar.')}</div>`,
+      { ok: t('Anlegen'), onOk: f => api('POST', '/api/tokens', fd(f)) });
+    if (!res) return;
+    drawMcp();
+    const cmd = `claude mcp add --transport http panelatlas ${url} --header "Authorization: Bearer ${res.token}"`;
+    const json = JSON.stringify({ mcpServers: { panelatlas: { type: 'http', url, headers: { Authorization: 'Bearer ' + res.token } } } }, null, 2);
+    await dialog(t('Token angelegt'), `<p>${t('Das Token wird nur jetzt angezeigt. Bitte gleich kopieren:')}</p>
+      <div class="tokshow"><span class="mono" id="tokval">${h(res.token)}</span><button type="button" class="sm" data-copy="tokval">${t('Kopieren')}</button></div>
+      <h2>Claude Code</h2><div class="tokshow"><span class="mono" id="tokcmd">${h(cmd)}</span><button type="button" class="sm" data-copy="tokcmd">${t('Kopieren')}</button></div>
+      <h2>${t('Andere MCP-Clients (JSON)')}</h2><div class="tokshow"><pre class="mono" id="tokjson">${h(json)}</pre><button type="button" class="sm" data-copy="tokjson">${t('Kopieren')}</button></div>
+      <p class="sub">${t('Adresse des MCP-Servers: {u}. Erreicht der Assistent PanelAtlas nicht über diese Adresse, die IP des Containers einsetzen.', { u: url })}</p>`, {
+      ok: '', wide: true, onOpen: f => $$('[data-copy]', f).forEach(b => b.onclick = () => {
+        const v = $('#' + b.dataset.copy, f).textContent;
+        (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast(t('Kopiert')), () => {
+          const rg = document.createRange(); rg.selectNodeContents($('#' + b.dataset.copy, f)); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg);
+          toast(t('Markiert – mit Strg+C kopieren'));
+        });
+      })
+    });
+  };
+}
+
 /* ---------------------------------------------------------------- Einstellungen */
 async function viewSettings() {
   crumbs([[t('Einstellungen')]]);
@@ -873,11 +918,13 @@ async function viewSettings() {
         <div style="align-self:end"><button id="ccsave">${t('Kennungen speichern')}</button></div></div></details>
     <div id="last">${b.last ? `<div class="info"><b>${t('Letzte Sicherung')} ${h(b.last.time.replace('T', ' '))}</b> (${Math.round(b.last.size / 1024)} kB)<br>${b.last.results.map(r => `${r.ok ? '✓' : '✗'} ${h(r.target)} ${r.ok ? '' : '– ' + h(r.detail)}`).join('<br>')}</div>` : ''}</div>
     <h2>${t('Manuell')}</h2><div class="row"><a class="btn" href="/api/backup/download">${t('Sicherung herunterladen')}</a><button id="imp">${t('Sicherung einspielen')}</button><input type="file" id="impf" accept=".zip" hidden></div>
+    <h2>${t('KI-Assistenten (MCP)')}</h2><div id="mcpbox"></div>
     <h2>${t('Admin-Passwort')}</h2><p class="sub" style="margin-bottom:8px">${st.admin_locked ? t('Gesetzt: Katalog, Sicherung und Einstellungen verlangen eine Anmeldung.') : t('Nicht gesetzt: Katalog, Sicherung und Einstellungen sind für jeden im Netz erreichbar. Profile können unabhängig davon eigene Passwörter haben.')}</p>
     <div class="row"><input id="apw" type="password" placeholder="${st.admin_locked ? t('Neues Passwort (leer = entfernen)') : t('Passwort setzen')}" style="width:260px" autocomplete="new-password"><button id="apws">${t('Speichern')}</button><button id="lo">${t('Überall abmelden')}</button></div></div>`;
   const collect = () => $$('#tg tr[data-i]').map(tr => Object.fromEntries($$('[data-k]', tr).map(i => [i.dataset.k, i.value])));
   const store = async targets => { await api('PUT', '/api/backup', { targets, auto_hours: $('#auto').checked ? 24 : 0 }); };
   wireUpdate();
+  drawMcp();
   $('#tadd').onclick = async () => { await store([...collect(), { type: 'local', path: '' }]); route(); };
   const connect = async (type, target_id) => {
     const avail = b.cloud[type];
