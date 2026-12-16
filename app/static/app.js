@@ -321,7 +321,9 @@ function save(delay = 0) {
       ed.rev = r.rev;
       if (seq !== saveSeq) return;
       ed.checks = r.checks; ed.stats = r.stats; drawSvg(r.svg); drawOverWarn();
-      if (ed.tab !== 'dev' || !$('#insp').contains(document.activeElement)) drawInspector(); else updateTabCounts();
+      // Nicht neu zeichnen, solange im rechten Bereich getippt wird (sonst geht der Cursor verloren)
+      const typing = $('#insp').contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+      if (!typing) drawInspector(); else updateTabCounts();
       $('#save').textContent = t('gespeichert');
     } catch (e) {
       $('#save').textContent = t('nicht gespeichert');
