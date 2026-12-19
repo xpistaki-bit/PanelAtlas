@@ -12,7 +12,7 @@ function t(s, v) {
 }
 const CAT_KEYS = { ls: 'LS-Schalter', rcd: 'FI-Schalter', rcbo: 'FI/LS', afdd: 'Brandschutzschalter', spd: 'Überspannungsschutz', switch: 'Schalter', meter: 'Zähler', hlak: 'Hauptleitungsabzweigklemmen', terminal: 'Reihenklemmen', relay: 'Schaltgeräte', blank: 'Leerplätze', other: 'Sonstiges', busbar: 'Phasenschienen', accessory: 'Zubehör' };
 // nicht auf der Hutschiene platzierbar (nur im Katalog / später in der Verbindungsansicht)
-const NOT_PLACEABLE = ['busbar', 'accessory'];
+const NOT_PLACEABLE = ['accessory'];
 const TERM_COLS = [['', 'grau'], ['blue', 'blau (N)'], ['pe', 'grün-gelb (PE)'], ['brown', 'braun'], ['black', 'schwarz'], ['red', 'rot'], ['yellow', 'gelb'], ['green', 'grün'], ['white', 'weiß'], ['violet', 'violett'], ['pink', 'altrosa'], ['orange', 'orange']];
 const MOUNT = { AP: 'Aufputz', UP: 'Unterputz', HW: 'Hohlwand' };
 const catName = k => t(CAT_KEYS[k] || k);
@@ -222,7 +222,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 async function viewEditor(cid) {
   const [c, cat] = await Promise.all([api('GET', '/api/configs/' + cid), catalog()]);
-  Object.assign(ed, { id: cid, rev: c.rev, name: c.name, cfg: c.data, checks: c.checks, stats: c.stats, sel: null, selRow: null, tab: 'dev', zoom: null, devs: cat.filter(x => x.kind === 'device'), pid: c.profile_id });
+  Object.assign(ed, { selWire: null, selBus: null, wireFrom: null, id: cid, rev: c.rev, name: c.name, cfg: c.data, checks: c.checks, stats: c.stats, sel: null, selRow: null, tab: 'dev', zoom: null, devs: cat.filter(x => x.kind === 'device'), pid: c.profile_id });
   crumbs([[c.profile_name, '#/p/' + c.profile_id], [c.name]]);
   const mans = [...new Set(ed.devs.map(d => d.manufacturer))];
   app.innerHTML = `<div class="editor">
@@ -234,7 +234,7 @@ async function viewEditor(cid) {
    <section class="stage"><div class="tools"><input class="name" id="cname" value="${h(c.name)}" aria-label="${t('Name der Konfiguration')}">
       <span class="save" id="save">${t('gespeichert')}</span><span class="overwarn" id="overwarn" hidden title="${t('Mehr Geräte als Platz auf der Hutschiene')}"></span><span class="grow"></span>
       <button class="sm" id="zo" title="${t('Verkleinern')}">−</button><button class="sm" id="zf">${t('Einpassen')}</button><button class="sm" id="zi" title="${t('Vergrößern')}">+</button>
-      <button class="sm" id="bpdf">${t('Drucken / PDF')}</button><button class="sm" id="blabel">${t('Etiketten')}</button>
+      <button class="sm ${c.data.view?.connections ? 'pri' : ''}" id="bconn" title="${t('Erweiterte Ansicht: Anschlüsse, Kabel und Phasenschienen')}">${t('Verbindungen')}</button><button class="sm" id="bpdf">${t('Drucken / PDF')}</button><button class="sm" id="blabel">${t('Etiketten')}</button>
       <a class="btn sm" href="${q(`/api/configs/${cid}/csv`)}">CSV</a><a class="btn sm" href="${q(`/api/configs/${cid}/csv?light=1`)}" title="${t('Nur Reihe, Position, Funktion, Raum')}">CSV light</a></div>
      <div class="canvas" id="canvas"></div></section>
    <aside class="pane right"><div class="tabs"><button data-tab="dev">${t('Gerät')}</button><button data-tab="chk">${t('Prüfung')}</button><button data-tab="enc">${t('Schrank')}</button></div><div class="body" id="insp"></div></aside></div>`;
@@ -247,6 +247,11 @@ async function viewEditor(cid) {
   $('#zo').onclick = () => { ed.zoom /= 1.25; applyZoom(); };
   $('#zf').onclick = () => { ed.zoom = null; applyZoom(); };
   $('#blabel').onclick = labelDialog; $('#bpdf').onclick = pdfDialog;
+  $('#bconn').onclick = () => {
+    const on = !ed.cfg.view?.connections; ed.cfg.view = { ...(ed.cfg.view || {}), connections: on }; ed.wireFrom = null;
+    $('#bconn').classList.toggle('pri', on); save(); drawInspector();
+    if (on) toast(t('Erweiterte Ansicht: zwei Anschlusspunkte nacheinander anklicken, um ein Kabel zu ziehen.'));
+  };
   drawPalette(); drawSvg(c.svg); drawInspector(); wireCanvas(); drawOverWarn();
 }
 function drawPalette() {
@@ -264,7 +269,7 @@ function drawPalette() {
   }
   if (list.length > 500) out += `<li class="grp more">${t('Weitere {n} Treffer – bitte Suche eingrenzen', { n: list.length - 500 })}</li>`;
   $('#pal').innerHTML = out || `<li class="grp">${t('Nichts gefunden')}</li>`;
-  $$('#pal li[data-id]').forEach(li => li.onclick = () => addDevice(ed.devs.find(d => d.id == li.dataset.id)));
+  $$('#pal li[data-id]').forEach(li => li.onclick = () => { const d = ed.devs.find(x => x.id == li.dataset.id); d.category === 'busbar' ? addBusbar(d) : addDevice(d); });
 }
 const rowCount = () => ed.cfg.enclosure.rows * (ed.cfg.enclosure.fields || 1);
 const rowWidth = () => (ed.cfg.enclosure.te_per_row || 12) * TE;
@@ -284,6 +289,128 @@ function addDevice(d) {
   if (d.category === 'ls') { const rc = [...ed.cfg.items].reverse().find(i => i.row === row && i.dev.category === 'rcd'); if (rc) it.rcd_id = rc.id; autoPhase(it); }
   ed.cfg.items.push(it); ed.selPen = null; ed.sel = it.id; ed.tab = 'dev';
   roomCheck(before);
+}
+/* ---------------------------------------------------------------- Verbindungen (Phasenschienen, Kabel) */
+const CONDS = ['L1', 'L2', 'L3', 'L', 'N', 'PE', 'PEN'];
+const rid = () => Math.random().toString(36).slice(2, 12);
+const busToks = b => (b.dev.pole_layout || 'L').match(/PEN|PE|L\d|L|N/g) || ['L'];
+const MIN_MM2 = [[16, 1.5], [20, 2.5], [25, 4], [32, 6], [40, 10], [63, 16], [80, 25], [100, 35], [125, 50]];
+function itemOffsetTe(it) {
+  const inRow = ed.cfg.items.filter(i => i.row === it.row);
+  return inRow.slice(0, inRow.indexOf(it)).reduce((s, i) => s + i.dev.width_mm, 0) / TE;
+}
+function termLabel(tid) {
+  const p = tid.split(':');
+  if (p[0] === 'd') {
+    const it = ed.cfg.items.find(i => i.id === p[1]);
+    return `${it ? (it.tag || it.dev.article) : '?'} ${p[2][0] === 't' ? t('oben') : t('unten')}${(it?.dev.poles || 1) > 1 ? ' · ' + t('Pol {n}', { n: p[2].slice(1) }) : ''}`;
+  }
+  if (p[0] === 'f') return `${t('Einspeisung')} ${p[1]}`;
+  if (p[0] === 'pen') return `${p[3] === 'pe' ? 'PE' : 'N'}-${t('Klemmenblock')} ${({ top: t('oben'), middle: t('Mitte'), bottom: t('unten') })[p[1]] || ''}`;
+  const b = (ed.cfg.busbars || []).find(x => x.id === p[1]);
+  return `${b ? b.dev.article : t('Phasenschiene')}${p[0] === 'v' ? ' · ' + t('Reihe {n}', { n: +p[2].slice(1) + 1 }) : ''} · ${t('Pol {n}', { n: p.at(-1).slice(1) })}`;
+}
+function defaultMm2(...tids) {
+  for (const tid of tids) {
+    const p = tid.split(':'), it = p[0] === 'd' ? ed.cfg.items.find(i => i.id === p[1]) : null;
+    if (it && ['ls', 'rcbo', 'afdd', 'rcd'].includes(it.dev.category) && it.dev.current_a) { const m = MIN_MM2.find(([a]) => it.dev.current_a <= a); if (m) return m[1]; }
+  }
+  return '';
+}
+function connectTerm(el) {
+  const tid = el.dataset.term;
+  if (!ed.wireFrom) { ed.wireFrom = tid; markSel(); toast(t('{a} gewählt – jetzt den zweiten Anschluss anklicken (Esc bricht ab).', { a: termLabel(tid) })); return; }
+  if (ed.wireFrom === tid) { ed.wireFrom = null; markSel(); return; }
+  const a = ed.wireFrom; ed.wireFrom = null;
+  const nameOf = id => $$('#canvas .term').find(x => x.dataset.term === id)?.dataset.name || '';
+  const w = { id: rid(), a, b: tid, cond: nameOf(a) || nameOf(tid) || '', mm2: defaultMm2(a, tid) };
+  ed.cfg.wires = [...(ed.cfg.wires || []), w];
+  ed.selWire = w.id; ed.selBus = null; ed.sel = null; ed.selRow = null; ed.selPen = null; ed.tab = 'dev';
+  save(); drawInspector();
+}
+function addBusbar(d) {
+  const { id, kind, custom, ...dev } = d;
+  const sel = ed.sel ? ed.cfg.items.find(i => i.id === ed.sel) : null;
+  const row = ed.selRow ?? sel?.row ?? 0;
+  const b = { id: rid(), row, dev, side: dev.orientation === 'vertical' ? (dev.side === 'rechts' ? 'right' : 'left') : 'top' };
+  if (dev.orientation !== 'vertical') { b.start_te = sel ? Math.round(itemOffsetTe(sel) * 2) / 2 : 0; b.length_te = dev.modules || Math.round(dev.width_mm / TE); }
+  ed.cfg.busbars = [...(ed.cfg.busbars || []), b];
+  ed.selBus = b.id; ed.selWire = null; ed.sel = null; ed.selPen = null; ed.tab = 'dev';
+  save(); drawInspector();
+}
+function busPhases(b) {
+  // Außenleiter der 1-poligen Schutzgeräte unter der Schiene aus den Stiften übernehmen
+  const toks = busToks(b), inRow = ed.cfg.items.filter(i => i.row === b.row);
+  let n = 0;
+  for (let j = 0; j < Math.round(b.length_te || b.dev.modules || 12); j++) {
+    const xm = ((b.start_te || 0) + j + 0.5) * TE; let x = 0;
+    for (const it of inRow) {
+      if (xm >= x && xm < x + it.dev.width_mm) {
+        const tk = toks[j % toks.length];
+        if ((it.dev.poles || 1) === 1 && ['ls', 'rcbo', 'afdd'].includes(it.dev.category) && /^L\d$/.test(tk) && it.phase !== tk) { it.phase = tk; n++; }
+        break;
+      }
+      x += it.dev.width_mm;
+    }
+  }
+  return n;
+}
+function removeWire(id) { ed.cfg.wires = (ed.cfg.wires || []).filter(w => w.id !== id); ed.selWire = null; save(); drawInspector(); }
+function removeBus(id) {
+  ed.cfg.busbars = (ed.cfg.busbars || []).filter(b => b.id !== id);
+  ed.cfg.wires = (ed.cfg.wires || []).filter(w => ![w.a, w.b].some(x => x.split(':')[1] === id));
+  ed.selBus = null; save(); drawInspector();
+}
+function connInspector(el) {
+  const cfg = ed.cfg;
+  if (ed.selWire) {
+    const w = (cfg.wires || []).find(x => x.id === ed.selWire);
+    if (w) {
+      el.innerHTML = `<div class="info"><b>${t('Kabel')}</b><br>${h(termLabel(w.a))}<br>→ ${h(termLabel(w.b))}</div>
+        <div class="two"><div><label>${t('Leiter')}</label><select id="wcond"><option value="">–</option>${CONDS.map(c => `<option ${w.cond === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+        <div><label>${t('Querschnitt mm²')}</label><select id="wmm">${['', 0.75, 1, 1.5, 2.5, 4, 6, 10, 16, 25, 35, 50].map(k => `<option value="${k}" ${String(w.mm2 || '') === String(k) ? 'selected' : ''}>${k ? num(k) : '–'}</option>`).join('')}</select></div></div>
+        <label>${t('Notiz')}</label><input id="wnote" value="${h(w.note || '')}" placeholder="${t('z. B. H07V-K')}">
+        <div class="row" style="margin-top:14px"><span class="grow"></span><button class="sm danger" id="wdel">${t('Entfernen')}</button></div>`;
+      $('#wcond').onchange = ev => { w.cond = ev.target.value; save(); };
+      $('#wmm').onchange = ev => { w.mm2 = ev.target.value ? +ev.target.value : ''; save(); };
+      $('#wnote').oninput = ev => { w.note = ev.target.value; save(400); };
+      $('#wdel').onclick = () => removeWire(w.id);
+      return true;
+    }
+    ed.selWire = null;
+  }
+  if (ed.selBus) {
+    const b = (cfg.busbars || []).find(x => x.id === ed.selBus);
+    if (b) {
+      const d = b.dev, vert = d.orientation === 'vertical', max = d.modules || 57;
+      el.innerHTML = `<div class="info"><b class="mono">${h(d.article)}</b> · ${h(d.manufacturer)}<br>${h(d.name)}<br>${t('Pole')}: ${h(busToks(b).join(' '))}${d.current_a ? ' · ' + num(d.current_a) + ' A' : ''}
+        ${d.verified === false ? `<br><span class="badge warn">${t('Maße ungeprüft')}</span> ` + h(d.note || '') : ''}</div>
+        <label>${vert ? t('Oberste Reihe') : t('Reihe')}</label><select id="brow">${Array.from({ length: rowCount() }, (_, r) => `<option value="${r}" ${b.row === r ? 'selected' : ''}>${t('Reihe {n}', { n: r + 1 })}</option>`).join('')}</select>
+        ${vert ? `<label>${t('Seite')}</label><select id="bside">${[['left', t('links')], ['right', t('rechts')]].map(([k, l]) => `<option value="${k}" ${b.side === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`
+          : `<div class="two"><div><label>${t('Beginn ab TE')}</label><input type="number" id="bstart" min="0" step="0.5" value="${b.start_te || 0}"></div>
+             <div><label>${t('Länge TE (gekürzt)')}</label><input type="number" id="blen" min="1" max="${max}" step="1" value="${b.length_te || max}"></div></div>
+             <label>${t('Lage')}</label><select id="bside">${[['top', t('oben (Eingangsklemmen)')], ['bottom', t('unten (Ausgangsklemmen)')]].map(([k, l]) => `<option value="${k}" ${(b.side || 'top') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+             <button class="sm" id="bph" style="margin-top:12px">${t('Außenleiter der LS aus den Stiften übernehmen')}</button>`}
+        <div class="row" style="margin-top:14px"><span class="grow"></span><button class="sm danger" id="bdel">${t('Entfernen')}</button></div>`;
+      $('#brow').onchange = ev => { b.row = +ev.target.value; save(); };
+      $('#bside').onchange = ev => { b.side = ev.target.value; save(); };
+      if (!vert) {
+        $('#bstart').onchange = ev => { b.start_te = Math.max(0, parseFloat(ev.target.value) || 0); save(); };
+        $('#blen').onchange = ev => { b.length_te = Math.min(max, Math.max(1, Math.round(parseFloat(ev.target.value) || max))); save(); };
+        $('#bph').onclick = () => { const n = busPhases(b); toast(t('{n} Stromkreise angepasst', { n })); save(); };
+      }
+      $('#bdel').onclick = () => removeBus(b.id);
+      return true;
+    }
+    ed.selBus = null;
+  }
+  return false;
+}
+function connList() {
+  const ws = ed.cfg.wires || [], bs = ed.cfg.busbars || [];
+  return `<h2>${t('Verbindungen')}</h2><div class="info">${t('Zwei Anschlusspunkte nacheinander anklicken zieht ein Kabel. Phasenschienen kommen aus der Liste links (Art „Phasenschienen“) und werden an das gewählte Gerät gesetzt. Ein Klick auf Kabel oder Schiene wählt sie aus; Entf löscht.')}</div>
+    ${bs.map(b => `<div class="connrow" data-bus="${h(b.id)}"><b>${h(b.dev.article)}</b> · ${t('Reihe {n}', { n: b.row + 1 })}</div>`).join('')}
+    ${ws.map(w => `<div class="connrow" data-wire="${h(w.id)}"><span class="cond c-${h(w.cond || 'x')}">${h(w.cond || '–')}</span> ${h(termLabel(w.a))} → ${h(termLabel(w.b))}${w.mm2 ? ' · ' + num(w.mm2) + ' mm²' : ''}</div>`).join('') || (bs.length ? '' : `<p class="sub">${t('Noch keine Verbindungen.')}</p>`)}`;
 }
 /* Platzprüfung: vor einer Änderung roomSnapshot(), danach roomCheck(). Wird eine Reihe dadurch (weiter) überbelegt,
    fragt ein Dialog nach; „Abbrechen“ nimmt die Änderung zurück. Speichert und zeichnet in jedem Fall neu. */
@@ -351,6 +478,9 @@ function markSel() {
   $$('#canvas .item').forEach(g => g.classList.toggle('sel', g.dataset.id === ed.sel));
   $$('#canvas .row').forEach(g => g.classList.toggle('sel', ed.selRow != null && +g.dataset.row === ed.selRow));
   $$('#canvas .pen').forEach(g => g.classList.toggle('sel', g.dataset.pen === ed.selPen));
+  $$('#canvas .wire').forEach(g => g.classList.toggle('sel', g.dataset.wire === ed.selWire));
+  $$('#canvas .busbar').forEach(g => g.classList.toggle('sel', g.dataset.bus === ed.selBus));
+  $$('#canvas .term').forEach(c => c.classList.toggle('pend', c.dataset.term === ed.wireFrom));
 }
 function svgPoint(ev) {
   const svg = $('#canvas svg'), pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
@@ -359,6 +489,11 @@ function svgPoint(ev) {
 function wireCanvas() {
   const cv = $('#canvas'); let drag = null;
   cv.onpointerdown = ev => {
+    const tm = ev.target.closest('.term');
+    if (tm) { connectTerm(tm); return; }
+    const wi = ev.target.closest('.wire'), bu = ev.target.closest('.busbar');
+    if (wi || bu) { ed.selWire = wi ? wi.dataset.wire : null; ed.selBus = bu && !wi ? bu.dataset.bus : null; ed.sel = null; ed.selRow = null; ed.selPen = null; ed.tab = 'dev'; markSel(); drawInspector(); return; }
+    ed.selWire = null; ed.selBus = null;
     const g = ev.target.closest('.item');
     const pn = ev.target.closest('.pen');
     if (pn && !g) { ed.selPen = pn.dataset.pen; ed.sel = null; ed.selRow = null; ed.tab = 'dev'; markSel(); drawInspector(); return; }
@@ -400,6 +535,7 @@ function shift(id, dir) {
 function removeItem(id) {
   ed.cfg.items = ed.cfg.items.filter(i => i.id !== id);
   ed.cfg.items.forEach(i => { if (i.rcd_id === id) i.rcd_id = ''; });
+  ed.cfg.wires = (ed.cfg.wires || []).filter(w => ![w.a, w.b].some(x => x.startsWith('d:' + id + ':')));
   ed.sel = null; save(); drawInspector();
 }
 function removePen(pos) {
@@ -408,6 +544,9 @@ function removePen(pos) {
 }
 document.addEventListener('keydown', ev => {
   if (!location.hash.startsWith('#/c/') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || $('#dlg').open) return;
+  if (ev.key === 'Escape' && ed.wireFrom) { ed.wireFrom = null; markSel(); return; }
+  if (ed.selWire && (ev.key === 'Delete' || ev.key === 'Backspace')) { removeWire(ed.selWire); ev.preventDefault(); return; }
+  if (ed.selBus && (ev.key === 'Delete' || ev.key === 'Backspace')) { removeBus(ed.selBus); ev.preventDefault(); return; }
   if (ed.selPen && (ev.key === 'Delete' || ev.key === 'Backspace')) { removePen(ed.selPen); ev.preventDefault(); return; }
   if (!ed.sel) return;
   if (ev.key === 'Delete' || ev.key === 'Backspace') { removeItem(ed.sel); ev.preventDefault(); }
@@ -434,6 +573,7 @@ function drawInspector() {
   updateTabCounts();
   const el = $('#insp'), cfg = ed.cfg;
   if (ed.tab === 'dev') {
+    if (connInspector(el)) return;
     const it = cfg.items.find(i => i.id === ed.sel);
     if (!it && ed.selPen) {
       const nm = { top: t('oben'), middle: t('Mitte'), bottom: t('unten') }[ed.selPen];
@@ -445,6 +585,10 @@ function drawInspector() {
       el.innerHTML = ed.selRow != null
         ? `<div class="info">${t('<b>Reihe {n}</b> ist als Ziel gewählt ({u} von {w} TE belegt). Ein Klick auf ein Gerät im Katalog links setzt es hier ein.', { n: ed.selRow + 1, u: num(Math.round(rowUsed(ed.selRow) / TE * 10) / 10), w: rowWidth() / TE })}</div>`
         : `<div class="info">${t('Klicke links auf ein Gerät, um es einzusetzen. Mit einem Klick auf eine Hutschiene legst du die Zielreihe fest. Geräte lassen sich mit der Maus verschieben, auch zwischen Reihen.')}</div>`;
+      if (cfg.view?.connections) {
+        el.innerHTML += connList();
+        $$('.connrow', el).forEach(r => r.onclick = () => { ed.selWire = r.dataset.wire || null; ed.selBus = r.dataset.bus || null; markSel(); drawInspector(); });
+      }
       return;
     }
     const d = it.dev, prot = ['ls', 'rcbo', 'afdd'].includes(d.category), rcds = cfg.items.filter(i => i.dev.category === 'rcd');

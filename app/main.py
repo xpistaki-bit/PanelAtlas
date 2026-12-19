@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
 
-from . import apitokens, backup, catalog_io, cloud, export, render, updater
+from . import apitokens, backup, connect, catalog_io, cloud, export, render, updater
 from .checks import run_checks, stats
 from .render import render_svg
 from .version import REPO_URL, VERSION
@@ -175,6 +175,7 @@ def normalize(cfg):
         it.setdefault("id", uuid.uuid4().hex[:10])
         if "dev" not in it:
             raise HTTPException(400, "Gerät ohne Katalogdaten")
+    connect.clean(cfg)
     return cfg
 
 
