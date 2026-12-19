@@ -647,6 +647,8 @@ def render_svg(cfg, media_dir, embed=False, standalone=True, crop=None):
         s.append(bridges_svg(row))
         if over:
             s.append(f'<rect x="{x0+rw:.2f}" y="{cy-maxh/2-2:.2f}" width="{row["used"]-rw:.2f}" height="{maxh+4:.2f}" fill="#c62828" fill-opacity="0.25" stroke="#c62828" stroke-width="0.5" pointer-events="none"/>')
+    from . import connect
+    s.append(connect.svg(cfg, g, bool(cfg.get("view", {}).get("connections"))))
     s.append(feed_svg(cfg, g))
     s.append("</svg>")
     return "".join(s)

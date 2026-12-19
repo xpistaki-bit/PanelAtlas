@@ -43,6 +43,9 @@ def run_checks(cfg, lang="de"):
                     f"Der Zähler in Reihe {r['idx']+1} ragt unten aus dem Schrank ({o['h']:g} mm hoch).",
                     f"The meter in row {r['idx']+1} extends beyond the bottom of the enclosure ({o['h']:g} mm high).",
                     "Dimensions" if en else "Maßhaltigkeit", [o["item"]["id"]])
+    # --- Phasenschienen und Kabel
+    from . import connect
+    connect.checks(cfg, add, en)
     # --- Einspeisung (immer aktiv, wenn angegeben)
     feed = cfg.get("feed") or {}
     if str(feed.get("phases") or "") == "1":

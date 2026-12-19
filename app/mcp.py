@@ -697,7 +697,31 @@ def t_get_board(tok, args):
                          devices=[{k: v for k, v in _circuit(x, lang).items() if k != "row"} for x in circuits if x["reihe"] == s["idx"] + 1]))
     return _clean(dict(id=r["id"], name=r["name"], profile=r["pname"], location=cfg.get("location"), updated=r["updated"],
                        enclosure=_enclosure(cfg.get("enclosure") or {}), used_te=st["used_te"], free_te=st["free_te"], total_te=st["total_te"],
-                       rows=rows, check=_checks(cfg, lang) or None))
+                       rows=rows, supply=cfg.get("feed") or None, busbars=_busbars(cfg) or None, wires=_wires(cfg) or None,
+                       check=_checks(cfg, lang) or None))
+
+
+def _who(cfg, tid):
+    p = tid.split(":")
+    if p[0] == "d":
+        it = next((i for i in cfg.get("items", []) if i["id"] == p[1]), None)
+        return f'{(it or {}).get("tag") or (it or {}).get("dev", {}).get("article") or "?"} {"top" if p[2][0] == "t" else "bottom"} pole {p[2][1:]}'
+    if p[0] == "f":
+        return f"supply {p[1]}"
+    if p[0] == "pen":
+        return f"{p[3].upper()} block {p[1]}"
+    return f"busbar {p[1]} pole {p[-1][1:]}"
+
+
+def _busbars(cfg):
+    return [_clean(dict(article=b["dev"].get("article"), name=b["dev"].get("name"), row=b.get("row", 0) + 1,
+                        orientation=b["dev"].get("orientation"), start_te=b.get("start_te"), length_te=b.get("length_te"),
+                        side=b.get("side"), poles=b["dev"].get("pole_layout"))) for b in cfg.get("busbars") or []]
+
+
+def _wires(cfg):
+    return [_clean(dict(conductor=w.get("cond"), mm2=w.get("mm2"), a=_who(cfg, w["a"]), b=_who(cfg, w["b"]), note=w.get("note")))
+            for w in cfg.get("wires") or []]
 
 
 def t_find_circuits(tok, args):

@@ -167,6 +167,18 @@ Terminal blocks can be marked as bridged to their right neighbour (plug-in bridg
 entries with colour variants (Phoenix PTFIX, WAGO TOPJOB S) get a colour selector in the device tab; the
 article number follows the colour.
 
+### Connections (advanced view)
+
+**Connections** in the editor toolbar switches to the advanced view. Every device shows its terminals (top and
+bottom per pole, coloured by conductor); so do the supply cores and the PE/N blocks. Clicking two terminals one
+after the other draws a wire; conductor and cross-section are pre-filled and can be changed in the device tab.
+Phase busbars (catalog type *Busbars*) are placed at the selected device and drawn on top of the devices with
+their pins (L1 L2 L3 … per module); start, length (cut), top or bottom and row are adjustable, and the MCB phases
+can be taken from the pins in one click. Vertical busbars span several rows and offer a tap per row. The check
+warns about wires whose conductor does not match the terminal, wires too thin for the MCB, devices sitting on
+the wrong busbar pin and busbars longer than the DIN rail. Busbars are always drawn; wires and terminals only
+in the advanced view (and then also in the PDF). The MCP tool `get_board` lists supply, busbars and wires.
+
 ## Catalog
 
 The starter catalog contains small distribution boards from ABB (ComfortLine Compact CA/CU, UK600), Hager
@@ -175,8 +187,8 @@ DEHN and Hager; Phoenix Contact terminal blocks (PT, PT 2,5-TWIN/QUATTRO, PTI, U
 distribution block range (1.5 mm², 2.5 mm² and 2.5 mm² with 6 mm² feed-in; 6, 12 and 18 points; all mounting
 types; 12 colours; article numbers from the Phoenix PTFIX brochure) with bridges, reducing bridges and adapters;
 WAGO TOPJOB S 2002 3- and 4-conductor terminals; Hager phase busbars (horizontal KDN/KDS, vertical KCF/KCL);
-main-line branch terminals from Hager and f-tronic; and meters. Busbars and accessories are catalog-only for
-now: they are not placed on a DIN rail. It also contains DIN-rail power supplies and smart-home devices: Mean Well HDR-15-5 (5 V, 2.4 A),
+main-line branch terminals from Hager and f-tronic; and meters. Accessories are catalog-only; busbars are placed
+in the editor on top of the devices. It also contains DIN-rail power supplies and smart-home devices: Mean Well HDR-15-5 (5 V, 2.4 A),
 SONOFF Basic DIN Rail Zigbee switch (BASIC-ZB1GSP), Shelly 3EM and Shelly Pro 3EM 120A energy meters. Article
 names in the catalog are stored in German.
 
