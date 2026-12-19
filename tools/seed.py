@@ -216,6 +216,126 @@ for art, typ, c in (("7110205", "HLAK1p70sw", "sw"), ("7110204", "HLAK1p70br", "
     dev("f-tronic", "HLAK 70 mm²", art, f"{typ} {HL} 1-polig, 70 mm², {FT[c][0]}", "hlak", width_mm=32.8, height_mm=63, poles=1, current_a=160, color=FT[c][1],
         verified=False, note="Höhe bitte prüfen")
 
+# ---------------------------------------------------------------- Phoenix Contact PTFIX Verteilerblöcke
+# Art.-Nr. aus der Phoenix-Broschüre „Anschlussfertige PTFIX-Verteilerblöcke“ (tools/ptfix_articles.json).
+# Je Größe und Montageart ein Eintrag; die Farbe wird am Gerät gewählt (variants).
+PTFIX_COL = [("GY", "", "grau"), ("BU", "blue", "blau"), ("RD", "red", "rot"), ("YE", "yellow", "gelb"), ("GN", "green", "grün"),
+             ("BN", "brown", "braun"), ("WH", "white", "weiß"), ("BK", "black", "schwarz"), ("VT", "violet", "violett"),
+             ("PK", "pink", "altrosa"), ("OG", "orange", "orange"), ("FE", "pe", "grün-gelb")]
+PTFIX_MOUNT = {"NS35": ("auf NS 35, quer zur Tragschiene", True), "NS35A": ("auf NS 35, längs zur Tragschiene", False),
+               "": ("Grundblock ohne Fuß (Adapter PTFIX-NS35/-NS35A oder Flansch)", False), "G": ("Klebemontage", False),
+               "NS15A": ("auf NS 15, längs zur Tragschiene", False)}
+ptfix_arts = json.loads((pathlib.Path(__file__).resolve().parent / "ptfix_articles.json").read_text())
+
+
+def ptfix_len(cs, n, feed):
+    """Länge des Blocks in mm. Belegt: PTFIX 6/18X2,5 = 28,6 x 58,1 mm. Übrige Größen daraus abgeleitet."""
+    if cs == "2,5":
+        return round(48.2 - (18 - n) / 2 * 5.2 + (9.9 if feed else 0), 1)
+    return round(33.0 - (18 - n) / 2 * 3.5, 1)
+
+
+for key in sorted(ptfix_arts, key=lambda k: (k.split("|")[2], k.split("|")[0], int(k.split("|")[1]), list(PTFIX_MOUNT).index(k.split("|")[3]))):
+    feed, n, cs, mount = key.split("|")
+    n = int(n)
+    arts = ptfix_arts[key]
+    typ = f"PTFIX {feed + '/' if feed else ''}{n}X{cs}{'-' + mount if mount else ''}"
+    length = ptfix_len(cs, n, bool(feed))
+    across = 28.6 if cs == "2,5" else 21.0
+    quer = PTFIX_MOUNT[mount][1]
+    variants = [dict(color=c, code=code, label=lbl, article=arts[code]) for code, c, lbl in PTFIX_COL if code in arts]
+    amps = 24 if cs == "2,5" else 17.5
+    nm = (f"{typ} Verteilerblock, {n} Abgriffe {cs} mm²" + (f" + Einspeisung {feed} mm² (57 A)" if feed else "") +
+          f", {str(amps).replace('.', ',').removesuffix(',0')} A, Push-in, {PTFIX_MOUNT[mount][0]}")
+    exact = bool(feed) and n == 18 and cs == "2,5"
+    dev("Phoenix Contact", "PTFIX", arts["GY"], nm, "terminal",
+        width_mm=across if quer else length, height_mm=length if quer else across, current_a=57 if feed else amps,
+        color="", type_name=typ, block="ptfix", points=n, feed_mm2=int(feed) if feed else None, block_across=quer,
+        variants=variants, verified=exact,
+        note=("" if exact else "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; ") +
+             ("Brücke zum Nachbarblock: FBS 2-5 (3030161)" if cs == "2,5" else "Brücke zum Nachbarblock: FBS 2-4 (3030116)") +
+             ("" if mount in ("NS35", "NS35A") else "; nicht direkt auf NS 35"))
+
+# PTFIX-Zubehör (Broschüre Seite 10/11)
+for art, nm in (("3030116", "FBS 2-4 Steckbrücke 2-polig (PTFIX ...X1,5)"), ("3030161", "FBS 2-5 Steckbrücke 2-polig (PTFIX ...X2,5, PT 2,5)"),
+                ("3030860", "RB ST 6-(2,5/4) Reduzierbrücke: Einspeisung PT 6 auf PTFIX ...X2,5-NS35A"),
+                ("3030873", "RB ST 10-(2,5/4) Reduzierbrücke: Einspeisung PT 10 auf PTFIX ...X2,5-NS35A"),
+                ("3030886", "RB ST 16-(2,5/4) Reduzierbrücke: Einspeisung PT 16 N auf PTFIX ...X2,5-NS35A"),
+                ("3030900", "RB PTPOWER 35-ST(2,5/4) Reduzierbrücke: Einspeisung PTPOWER 35 auf PTFIX ...X2,5-NS35A"),
+                ("3274054", "PTFIX-NS35 Tragschienenadapter NS 35, quer"), ("3274057", "PTFIX-NS35A-FIX Tragschienenadapter NS 35, längs, mit Endhalterfunktion"),
+                ("3274056", "PTFIX-NS35A Tragschienenadapter NS 35, längs"), ("3274059", "PTFIX-NS15A-FIX Tragschienenadapter NS 15, mit Endhalterfunktion"),
+                ("3274058", "PTFIX-NS15A Tragschienenadapter NS 15"), ("3274060", "PTFIX-F Flansch zur Schraubmontage"),
+                ("3003116", "PTFIX 1,5-DF Deckelflansch zur Schraubmontage"), ("0811969", "KLM 3 Gruppenkennzeichnungsträger"),
+                ("0201744", "MPS-MT Prüfstecker, Metallteil 2,3 mm"), ("0201676", "MPS-IH RD Isolierhülse rot für Prüfstecker")):
+    dev("Phoenix Contact", "PTFIX Zubehör", art, nm, "accessory", width_mm=0, height_mm=0)
+# Einspeiseklemmen zur Reduzierbrücke
+dev("Phoenix Contact", "CLIPLINE PT", "3212138", "PT 16 N Durchgangsklemme, Push-in, 76 A", "terminal", width_mm=12.2, height_mm=70.3, current_a=76,
+    verified=False, note="Maße Näherungswerte")
+dev("Phoenix Contact", "CLIPLINE PTPOWER", "3212064", "PTPOWER 35 Durchgangsklemme, Push-in, 125 A", "terminal", width_mm=15.2, height_mm=82, current_a=125,
+    verified=False, note="Maße Näherungswerte")
+
+# Phoenix Contact PT 2,5 Mehrleiterklemmen (Breite 5,2 mm laut Datenblatt; Länge und Farbvarianten bitte prüfen)
+for name, art, n, h, col, kind in (("PT 2,5-TWIN", "3209549", 3, 60.5, "", "Durchgangsreihenklemme"), ("PT 2,5-TWIN BU", "3209552", 3, 60.5, "blue", "Durchgangsreihenklemme"),
+                                   ("PT 2,5-TWIN-PE", "3209565", 3, 60.5, "pe", "Schutzleiterklemme"),
+                                   ("PT 2,5-QUATTRO", "3209578", 4, 72.5, "", "Durchgangsreihenklemme"), ("PT 2,5-QUATTRO BU", "3209581", 4, 72.5, "blue", "Durchgangsreihenklemme"),
+                                   ("PT 2,5-QUATTRO-PE", "3209594", 4, 72.5, "pe", "Schutzleiterklemme")):
+    dev("Phoenix Contact", "CLIPLINE PT", art, f"{name} {kind}, {n} Anschlüsse, 5,2 mm, Push-in, 24 A", "terminal", width_mm=5.2, height_mm=h,
+        current_a=24, color=col, connections=n, verified=False,
+        note="Länge Näherungswert" + ("" if art in ("3209549", "3209578") else "; Art.-Nr. der Farbvariante bitte prüfen") + "; Brücke FBS 2-5 (3030161)")
+
+# WAGO TOPJOB S 2002 (Push-in CAGE CLAMP, 2,5 mm², 5,2 mm)
+dev("WAGO", "TOPJOB S 2002", "2002-1301", "2002-1301 3-Leiter-Durchgangsklemme, 2,5 mm², 5,2 mm, Push-in CAGE CLAMP, 24 A", "terminal",
+    width_mm=5.2, height_mm=59, current_a=24, connections=3,
+    variants=[dict(color="", code="1301", label="grau", article="2002-1301"), dict(color="orange", code="1302", label="orange", article="2002-1302"),
+              dict(color="red", code="1303", label="rot", article="2002-1303"), dict(color="blue", code="1304", label="blau", article="2002-1304")],
+    note="Brücke 2002-402; Art.-Nr. orange/blau bitte prüfen")
+dev("WAGO", "TOPJOB S 2002", "2002-1307", "2002-1307 3-Leiter-Schutzleiterklemme, 2,5 mm², 5,2 mm, Push-in CAGE CLAMP", "terminal",
+    width_mm=5.2, height_mm=59, color="pe", connections=3, verified=False, note="Maße wie 2002-1301 angenommen")
+dev("WAGO", "TOPJOB S 2002", "2002-1401", "2002-1401 4-Leiter-Durchgangsklemme, 2,5 mm², 5,2 mm, Push-in CAGE CLAMP, 24 A", "terminal",
+    width_mm=5.2, height_mm=72, current_a=24, connections=4,
+    variants=[dict(color="", code="1401", label="grau", article="2002-1401"), dict(color="blue", code="1404", label="blau", article="2002-1404")],
+    verified=False, note="Länge Näherungswert; Art.-Nr. blau bitte prüfen; Brücke 2002-402")
+dev("WAGO", "TOPJOB S 2002", "2002-1407", "2002-1407 4-Leiter-Schutzleiterklemme, 2,5 mm², 5,2 mm, Push-in CAGE CLAMP", "terminal",
+    width_mm=5.2, height_mm=72, color="pe", connections=4, verified=False, note="Maße Näherungswerte")
+dev("WAGO", "TOPJOB S 2002", "2002-1391", "2002-1391 Abschluss- und Zwischenplatte für 2002-13xx, 0,8 mm", "terminal", width_mm=0.8, height_mm=59, verified=False)
+dev("WAGO", "TOPJOB S Zubehör", "2002-402", "2002-402 Steckbrücke 2-fach, isoliert (TOPJOB S 2,5 mm²)", "accessory", width_mm=0, height_mm=0)
+
+# ---------------------------------------------------------------- Hager Phasenschienen
+# Horizontal (Kammschienen, Gabelanschluss): Typen laut Hager-Bestellübersicht / Händlerliste.
+# Länge = Module x 17,5 mm. Sie liegen auf den Geräten und belegen keinen Platz auf der Hutschiene.
+POLES_TXT = {1: "1-polig", 2: "2-polig", 3: "3-polig", 4: "4-polig"}
+for art, poles, layout, mm2, mods, amps, extra in (
+        ("KDN163A", 1, "L", 10, 12, 63, ""), ("KDN163B", 1, "L", 10, 57, 63, ""), ("KDN180A", 1, "L", 16, 12, 80, ""), ("KDN180B", 1, "L", 16, 57, 80, ""),
+        ("KDN181B", 1, "L", 16, 37, 80, "mit Aussparung für Hilfsschalter"),
+        ("KDN263A", 2, "LN", 10, 12, 63, ""), ("KDN263B", 2, "LN", 10, 57, 63, ""), ("KDN280A", 2, "LN", 16, 12, 80, ""),
+        ("KDN363M", 3, "L1L2L3", 10, 6, 63, ""), ("KDN363N", 3, "L1L2L3", 10, 9, 63, ""), ("KDN363A", 3, "L1L2L3", 10, 12, 63, ""),
+        ("KDN363F", 3, "L1L2L3", 10, 12, 63, ""), ("KDN363B", 3, "L1L2L3", 10, 57, 63, ""),
+        ("KDN380A", 3, "L1L2L3", 16, 12, 80, ""), ("KDN380B", 3, "L1L2L3", 16, 57, 80, ""),
+        ("KDN381B", 3, "L1L2L3", 16, 39, 80, "mit Aussparung für Hilfsschalter"), ("KDN383B", 3, "L1L2L3", 16, 48, 80, "mit Aussparung für Hilfsschalter"),
+        ("KDN463A", 4, "L1L2L3N", 10, 12, 63, ""), ("KDN463B", 4, "L1L2L3N", 10, 57, 63, ""), ("KDN480A", 4, "L1L2L3N", 16, 12, 80, ""),
+        ("KDN480B", 4, "L1L2L3N", 16, 57, 80, ""),
+        ("KDN451D", 4, "L1L2L3N", 16, 12, 80, "3P+N"), ("KDN451E", 4, "L1L2L3N", 16, 57, 80, "3P+N"),
+        ("KDN450D", 4, "L1L2L3N", 16, 12, 80, "3P+N-Einspeisung, 1P+N-Abgänge"), ("KDN450E", 4, "L1L2L3N", 16, 58, 80, "3P+N-Einspeisung, 1P+N-Abgänge")):
+    if hager_ok(art):
+        dev("Hager", "Phasenschiene horizontal", art,
+            f"Phasenschiene {POLES_TXT[poles]}{' (' + extra + ')' if extra else ''}, Gabel, {mods} Module, {mm2} mm², {amps} A", "busbar",
+            width_mm=mods * TE, height_mm=12, poles=poles, current_a=amps, orientation="horizontal", modules=mods, cross_mm2=mm2,
+            connection="fork", pole_layout=layout, verified=False, note="Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen")
+for art, poles, layout, extra in (("KDS463A", 3, "L1L2L3N", ""), ("KDS463AS", 4, "L1L2L3N", ""), ("KDS463AT", 4, "L1L2L3N", "4-fach"), ("KDS563A", 1, "L", "6-fach")):
+    if hager_ok(art):
+        dev("Hager", "QuickBusbar", art, f"QuickBusbar {POLES_TXT[poles]}{' (' + extra + ')' if extra else ''}, 12 Module, 63 A", "busbar",
+            width_mm=12 * TE, height_mm=12, poles=poles, current_a=63, orientation="horizontal", modules=12, connection="quick", pole_layout=layout,
+            verified=False, note="Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen")
+# Vertikal (Reihenabstand 125 mm). KCF668L: Länge 271 mm laut Hager-Katalog.
+for art, poles, layout, rws, side in (("KCF663L", 4, "L1L2L3N", 2, "links"), ("KCF668L", 4, "L1L2L3N", 3, "links"),
+                                      ("KCL363L", 3, "L1L2L3", 2, "links"), ("KCL363R", 3, "L1L2L3", 2, "rechts"), ("KCL368L", 3, "L1L2L3", 3, "links")):
+    if hager_ok(art):
+        exact = art == "KCF668L"
+        dev("Hager", "Phasenschiene vertikal", art, f"Phasenschiene vertikal {'3P+N' if poles == 4 else '3P'}, {rws}-reihig, {side}, 125 mm, 63 A, 10 mm²", "busbar",
+            width_mm=25, height_mm=271 if rws == 3 else 146, poles=poles, current_a=63, orientation="vertical", rows_span=rws, side=side,
+            row_pitch_mm=125, cross_mm2=10, pole_layout=layout, verified=exact,
+            note="" if exact else "Länge aus KCF668L (271 mm, 3-reihig) abgeleitet")
+
 # Zähler (Zählerfeld). Höher als eine Reihe: belegen die darunterliegenden Reihen mit.
 dev("Allgemein", "Zähler", "mME-eHZ", "mME – moderne Messeinrichtung, digitaler Stromzähler (eHZ, Stecktechnik)", "meter", width_mm=90, height_mm=135, poles=4, current_a=60, meter_type="mme")
 dev("Allgemein", "Zähler", "mME-3HZ", "mME – moderne Messeinrichtung, digitaler Stromzähler (Dreipunktbefestigung)", "meter", width_mm=175, height_mm=250, poles=4, current_a=60, meter_type="mme",

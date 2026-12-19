@@ -4718,6 +4718,5368 @@
  },
  {
   "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3002757",
+  "name": "PTFIX 6X1,5 Verteilerblock, 6 Abgriffe 1,5 mm², 17,5 A, Push-in, Grundblock ohne Fuß (Adapter PTFIX-NS35/-NS35A oder Flansch)",
+  "data": {
+   "category": "terminal",
+   "width_mm": 12.0,
+   "height_mm": 21.0,
+   "poles": 1,
+   "current_a": 17.5,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-4 (3030116); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6X1,5",
+   "block": "ptfix",
+   "points": 6,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3002757"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3002761"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3002765"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3002768"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3002771"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3002774"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3002778"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3002781"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3002784"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3002787"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3002792"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3002795"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3002798",
+  "name": "PTFIX 6X1,5-G Verteilerblock, 6 Abgriffe 1,5 mm², 17,5 A, Push-in, Klebemontage",
+  "data": {
+   "category": "terminal",
+   "width_mm": 12.0,
+   "height_mm": 21.0,
+   "poles": 1,
+   "current_a": 17.5,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-4 (3030116); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6X1,5-G",
+   "block": "ptfix",
+   "points": 6,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3002798"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3002864"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3002877"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3002880"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3002883"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3002887"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3002890"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3002893"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3002896"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3002900"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3002903"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3002906"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3002910",
+  "name": "PTFIX 6X1,5-NS15A Verteilerblock, 6 Abgriffe 1,5 mm², 17,5 A, Push-in, auf NS 15, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 12.0,
+   "height_mm": 21.0,
+   "poles": 1,
+   "current_a": 17.5,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-4 (3030116); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6X1,5-NS15A",
+   "block": "ptfix",
+   "points": 6,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3002910"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3002919"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3002928"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3002955"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3002963"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3002970"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3002936"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3002967"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3002973"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3002976"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3002946"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3002980"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3002758",
+  "name": "PTFIX 12X1,5 Verteilerblock, 12 Abgriffe 1,5 mm², 17,5 A, Push-in, Grundblock ohne Fuß (Adapter PTFIX-NS35/-NS35A oder Flansch)",
+  "data": {
+   "category": "terminal",
+   "width_mm": 22.5,
+   "height_mm": 21.0,
+   "poles": 1,
+   "current_a": 17.5,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-4 (3030116); nicht direkt auf NS 35",
+   "type_name": "PTFIX 12X1,5",
+   "block": "ptfix",
+   "points": 12,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3002758"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3002763"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3002766"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3002769"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3002772"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3002776"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3002779"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3002782"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3002785"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3002789"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3002793"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3002796"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3002799",
+  "name": "PTFIX 12X1,5-G Verteilerblock, 12 Abgriffe 1,5 mm², 17,5 A, Push-in, Klebemontage",
+  "data": {
+   "category": "terminal",
+   "width_mm": 22.5,
+   "height_mm": 21.0,
+   "poles": 1,
+   "current_a": 17.5,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-4 (3030116); nicht direkt auf NS 35",
+   "type_name": "PTFIX 12X1,5-G",
+   "block": "ptfix",
+   "points": 12,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3002799"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3002865"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3002878"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3002881"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3002884"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3002888"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3002891"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3002894"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3002897"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3002901"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3002904"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3002907"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3002914",
+  "name": "PTFIX 12X1,5-NS15A Verteilerblock, 12 Abgriffe 1,5 mm², 17,5 A, Push-in, auf NS 15, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 22.5,
+   "height_mm": 21.0,
+   "poles": 1,
+   "current_a": 17.5,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-4 (3030116); nicht direkt auf NS 35",
+   "type_name": "PTFIX 12X1,5-NS15A",
+   "block": "ptfix",
+   "points": 12,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3002914"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3002922"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3002931"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3002958"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3002964"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3002971"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3002941"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3002968"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3002974"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3002977"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3002949"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3002981"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3002760",
+  "name": "PTFIX 18X1,5 Verteilerblock, 18 Abgriffe 1,5 mm², 17,5 A, Push-in, Grundblock ohne Fuß (Adapter PTFIX-NS35/-NS35A oder Flansch)",
+  "data": {
+   "category": "terminal",
+   "width_mm": 33.0,
+   "height_mm": 21.0,
+   "poles": 1,
+   "current_a": 17.5,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-4 (3030116); nicht direkt auf NS 35",
+   "type_name": "PTFIX 18X1,5",
+   "block": "ptfix",
+   "points": 18,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3002760"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3002764"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3002767"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3002770"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3002773"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3002777"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3002780"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3002783"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3002786"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3002790"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3002794"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3002797"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3002804",
+  "name": "PTFIX 18X1,5-G Verteilerblock, 18 Abgriffe 1,5 mm², 17,5 A, Push-in, Klebemontage",
+  "data": {
+   "category": "terminal",
+   "width_mm": 33.0,
+   "height_mm": 21.0,
+   "poles": 1,
+   "current_a": 17.5,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-4 (3030116); nicht direkt auf NS 35",
+   "type_name": "PTFIX 18X1,5-G",
+   "block": "ptfix",
+   "points": 18,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3002804"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3002876"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3002879"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3002882"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3002886"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3002889"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3002892"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3002895"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3002899"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3002902"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3002905"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3002909"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3002917",
+  "name": "PTFIX 18X1,5-NS15A Verteilerblock, 18 Abgriffe 1,5 mm², 17,5 A, Push-in, auf NS 15, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 33.0,
+   "height_mm": 21.0,
+   "poles": 1,
+   "current_a": 17.5,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-4 (3030116); nicht direkt auf NS 35",
+   "type_name": "PTFIX 18X1,5-NS15A",
+   "block": "ptfix",
+   "points": 18,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3002917"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3002926"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3002934"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3002961"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3002965"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3002972"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3002944"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3002969"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3002975"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3002978"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3002952"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3002983"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273000",
+  "name": "PTFIX 6X2,5-NS35 Verteilerblock, 6 Abgriffe 2,5 mm², 24 A, Push-in, auf NS 35, quer zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 28.6,
+   "height_mm": 17.0,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161)",
+   "type_name": "PTFIX 6X2,5-NS35",
+   "block": "ptfix",
+   "points": 6,
+   "feed_mm2": null,
+   "block_across": true,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273000"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273002"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273004"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273006"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273008"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273010"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273012"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273014"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273016"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273017"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273018"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273020"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273132",
+  "name": "PTFIX 6X2,5-NS35A Verteilerblock, 6 Abgriffe 2,5 mm², 24 A, Push-in, auf NS 35, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 17.0,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161)",
+   "type_name": "PTFIX 6X2,5-NS35A",
+   "block": "ptfix",
+   "points": 6,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273132"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273134"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273136"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273138"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273140"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273142"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273144"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273146"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273148"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273149"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273150"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273152"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273264",
+  "name": "PTFIX 6X2,5 Verteilerblock, 6 Abgriffe 2,5 mm², 24 A, Push-in, Grundblock ohne Fuß (Adapter PTFIX-NS35/-NS35A oder Flansch)",
+  "data": {
+   "category": "terminal",
+   "width_mm": 17.0,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6X2,5",
+   "block": "ptfix",
+   "points": 6,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273264"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273266"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273268"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273270"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273272"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273274"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273276"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273278"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273280"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273281"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273282"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273284"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273395",
+  "name": "PTFIX 6X2,5-G Verteilerblock, 6 Abgriffe 2,5 mm², 24 A, Push-in, Klebemontage",
+  "data": {
+   "category": "terminal",
+   "width_mm": 17.0,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6X2,5-G",
+   "block": "ptfix",
+   "points": 6,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273395"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273396"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273398"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273400"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273402"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273404"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273406"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273408"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273410"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273411"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273412"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273414"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3274100",
+  "name": "PTFIX 6X2,5-NS15A Verteilerblock, 6 Abgriffe 2,5 mm², 24 A, Push-in, auf NS 15, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 17.0,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6X2,5-NS15A",
+   "block": "ptfix",
+   "points": 6,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3274100"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3274102"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3274104"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3274106"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3274108"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3274110"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3274112"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3274114"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3274116"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3274117"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3274118"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3274120"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273022",
+  "name": "PTFIX 12X2,5-NS35 Verteilerblock, 12 Abgriffe 2,5 mm², 24 A, Push-in, auf NS 35, quer zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 28.6,
+   "height_mm": 32.6,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161)",
+   "type_name": "PTFIX 12X2,5-NS35",
+   "block": "ptfix",
+   "points": 12,
+   "feed_mm2": null,
+   "block_across": true,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273022"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273024"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273026"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273028"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273030"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273032"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273034"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273036"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273038"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273039"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273040"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273042"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273154",
+  "name": "PTFIX 12X2,5-NS35A Verteilerblock, 12 Abgriffe 2,5 mm², 24 A, Push-in, auf NS 35, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 32.6,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161)",
+   "type_name": "PTFIX 12X2,5-NS35A",
+   "block": "ptfix",
+   "points": 12,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273154"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273156"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273158"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273160"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273162"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273164"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273166"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273168"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273170"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273171"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273172"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273174"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273286",
+  "name": "PTFIX 12X2,5 Verteilerblock, 12 Abgriffe 2,5 mm², 24 A, Push-in, Grundblock ohne Fuß (Adapter PTFIX-NS35/-NS35A oder Flansch)",
+  "data": {
+   "category": "terminal",
+   "width_mm": 32.6,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 12X2,5",
+   "block": "ptfix",
+   "points": 12,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273286"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273288"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273290"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273292"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273294"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273296"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273298"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273300"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273302"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273303"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273304"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273306"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273416",
+  "name": "PTFIX 12X2,5-G Verteilerblock, 12 Abgriffe 2,5 mm², 24 A, Push-in, Klebemontage",
+  "data": {
+   "category": "terminal",
+   "width_mm": 32.6,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 12X2,5-G",
+   "block": "ptfix",
+   "points": 12,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273416"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273418"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273420"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273422"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273424"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273426"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273428"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273430"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273432"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273433"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273434"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273436"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3274122",
+  "name": "PTFIX 12X2,5-NS15A Verteilerblock, 12 Abgriffe 2,5 mm², 24 A, Push-in, auf NS 15, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 32.6,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 12X2,5-NS15A",
+   "block": "ptfix",
+   "points": 12,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3274122"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3274124"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3274126"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3274128"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3274130"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3274132"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3274134"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3274136"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3274138"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3274139"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3274140"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3274142"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273044",
+  "name": "PTFIX 18X2,5-NS35 Verteilerblock, 18 Abgriffe 2,5 mm², 24 A, Push-in, auf NS 35, quer zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 28.6,
+   "height_mm": 48.2,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161)",
+   "type_name": "PTFIX 18X2,5-NS35",
+   "block": "ptfix",
+   "points": 18,
+   "feed_mm2": null,
+   "block_across": true,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273044"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273046"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273048"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273050"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273052"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273054"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273056"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273058"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273060"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273061"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273062"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273064"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273176",
+  "name": "PTFIX 18X2,5-NS35A Verteilerblock, 18 Abgriffe 2,5 mm², 24 A, Push-in, auf NS 35, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 48.2,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161)",
+   "type_name": "PTFIX 18X2,5-NS35A",
+   "block": "ptfix",
+   "points": 18,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273176"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273178"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273180"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273182"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273184"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273186"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273188"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273190"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273192"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273193"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273194"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273196"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273308",
+  "name": "PTFIX 18X2,5 Verteilerblock, 18 Abgriffe 2,5 mm², 24 A, Push-in, Grundblock ohne Fuß (Adapter PTFIX-NS35/-NS35A oder Flansch)",
+  "data": {
+   "category": "terminal",
+   "width_mm": 48.2,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 18X2,5",
+   "block": "ptfix",
+   "points": 18,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273308"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273310"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273312"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273314"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273316"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273318"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273320"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273322"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273324"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273325"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273326"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273328"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273438",
+  "name": "PTFIX 18X2,5-G Verteilerblock, 18 Abgriffe 2,5 mm², 24 A, Push-in, Klebemontage",
+  "data": {
+   "category": "terminal",
+   "width_mm": 48.2,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 18X2,5-G",
+   "block": "ptfix",
+   "points": 18,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273438"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273440"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273442"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273444"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273446"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273448"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273450"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273452"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273454"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273455"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273456"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273458"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3274144",
+  "name": "PTFIX 18X2,5-NS15A Verteilerblock, 18 Abgriffe 2,5 mm², 24 A, Push-in, auf NS 15, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 48.2,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 18X2,5-NS15A",
+   "block": "ptfix",
+   "points": 18,
+   "feed_mm2": null,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3274144"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3274146"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3274148"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3274150"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3274152"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3274154"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3274156"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3274158"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3274160"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3274161"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3274162"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3274164"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273066",
+  "name": "PTFIX 6/6X2,5-NS35 Verteilerblock, 6 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, auf NS 35, quer zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 28.6,
+   "height_mm": 26.9,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161)",
+   "type_name": "PTFIX 6/6X2,5-NS35",
+   "block": "ptfix",
+   "points": 6,
+   "feed_mm2": 6,
+   "block_across": true,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273066"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273068"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273070"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273072"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273074"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273076"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273078"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273080"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273082"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273083"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273084"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273086"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273198",
+  "name": "PTFIX 6/6X2,5-NS35A Verteilerblock, 6 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, auf NS 35, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 26.9,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161)",
+   "type_name": "PTFIX 6/6X2,5-NS35A",
+   "block": "ptfix",
+   "points": 6,
+   "feed_mm2": 6,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273198"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273200"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273202"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273204"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273206"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273208"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273210"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273212"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273214"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273215"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273216"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273218"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273330",
+  "name": "PTFIX 6/6X2,5 Verteilerblock, 6 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, Grundblock ohne Fuß (Adapter PTFIX-NS35/-NS35A oder Flansch)",
+  "data": {
+   "category": "terminal",
+   "width_mm": 26.9,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6/6X2,5",
+   "block": "ptfix",
+   "points": 6,
+   "feed_mm2": 6,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273330"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273332"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273334"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273336"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273338"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273340"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273342"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273344"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273346"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273347"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273348"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273350"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273460",
+  "name": "PTFIX 6/6X2,5-G Verteilerblock, 6 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, Klebemontage",
+  "data": {
+   "category": "terminal",
+   "width_mm": 26.9,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6/6X2,5-G",
+   "block": "ptfix",
+   "points": 6,
+   "feed_mm2": 6,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273460"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273462"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273464"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273466"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273468"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273470"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273472"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273474"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273476"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273477"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273478"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273480"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3274166",
+  "name": "PTFIX 6/6X2,5-NS15A Verteilerblock, 6 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, auf NS 15, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 26.9,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6/6X2,5-NS15A",
+   "block": "ptfix",
+   "points": 6,
+   "feed_mm2": 6,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3274166"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3274168"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3274170"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3274172"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3274174"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3274176"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3274178"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3274180"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3274182"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3274183"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3274184"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3274186"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273088",
+  "name": "PTFIX 6/12X2,5-NS35 Verteilerblock, 12 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, auf NS 35, quer zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 28.6,
+   "height_mm": 42.5,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161)",
+   "type_name": "PTFIX 6/12X2,5-NS35",
+   "block": "ptfix",
+   "points": 12,
+   "feed_mm2": 6,
+   "block_across": true,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273088"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273090"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273092"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273094"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273096"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273098"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273100"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273102"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273104"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273105"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273106"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273108"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273220",
+  "name": "PTFIX 6/12X2,5-NS35A Verteilerblock, 12 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, auf NS 35, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 42.5,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161)",
+   "type_name": "PTFIX 6/12X2,5-NS35A",
+   "block": "ptfix",
+   "points": 12,
+   "feed_mm2": 6,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273220"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273222"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273224"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273226"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273228"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273230"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273232"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273234"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273236"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273237"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273238"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273240"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273352",
+  "name": "PTFIX 6/12X2,5 Verteilerblock, 12 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, Grundblock ohne Fuß (Adapter PTFIX-NS35/-NS35A oder Flansch)",
+  "data": {
+   "category": "terminal",
+   "width_mm": 42.5,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6/12X2,5",
+   "block": "ptfix",
+   "points": 12,
+   "feed_mm2": 6,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273352"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273354"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273356"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273358"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273360"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273362"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273364"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273366"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273368"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273369"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273370"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273372"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273482",
+  "name": "PTFIX 6/12X2,5-G Verteilerblock, 12 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, Klebemontage",
+  "data": {
+   "category": "terminal",
+   "width_mm": 42.5,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6/12X2,5-G",
+   "block": "ptfix",
+   "points": 12,
+   "feed_mm2": 6,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273482"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273484"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273486"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273488"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273490"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273492"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273494"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273496"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273498"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273499"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273500"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273502"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3274188",
+  "name": "PTFIX 6/12X2,5-NS15A Verteilerblock, 12 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, auf NS 15, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 42.5,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus PTFIX 6/18X2,5 (28,6 x 58,1 mm) abgeleitet; Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6/12X2,5-NS15A",
+   "block": "ptfix",
+   "points": 12,
+   "feed_mm2": 6,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3274188"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3274190"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3274192"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3274194"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3274196"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3274198"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3274200"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3274202"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3274204"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3274205"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3274206"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3274208"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273110",
+  "name": "PTFIX 6/18X2,5-NS35 Verteilerblock, 18 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, auf NS 35, quer zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 28.6,
+   "height_mm": 58.1,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": "Brücke zum Nachbarblock: FBS 2-5 (3030161)",
+   "type_name": "PTFIX 6/18X2,5-NS35",
+   "block": "ptfix",
+   "points": 18,
+   "feed_mm2": 6,
+   "block_across": true,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273110"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273112"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273114"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273116"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273118"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273120"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273122"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273124"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273126"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273127"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273128"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273130"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273242",
+  "name": "PTFIX 6/18X2,5-NS35A Verteilerblock, 18 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, auf NS 35, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 58.1,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": "Brücke zum Nachbarblock: FBS 2-5 (3030161)",
+   "type_name": "PTFIX 6/18X2,5-NS35A",
+   "block": "ptfix",
+   "points": 18,
+   "feed_mm2": 6,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273242"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273244"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273246"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273248"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273250"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273252"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273254"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273256"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273258"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273259"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273260"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273262"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273374",
+  "name": "PTFIX 6/18X2,5 Verteilerblock, 18 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, Grundblock ohne Fuß (Adapter PTFIX-NS35/-NS35A oder Flansch)",
+  "data": {
+   "category": "terminal",
+   "width_mm": 58.1,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": "Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6/18X2,5",
+   "block": "ptfix",
+   "points": 18,
+   "feed_mm2": 6,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273374"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273376"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273378"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273380"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273382"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273384"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273386"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273388"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273390"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273391"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273392"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273394"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3273504",
+  "name": "PTFIX 6/18X2,5-G Verteilerblock, 18 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, Klebemontage",
+  "data": {
+   "category": "terminal",
+   "width_mm": 58.1,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": "Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6/18X2,5-G",
+   "block": "ptfix",
+   "points": 18,
+   "feed_mm2": 6,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3273504"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3273506"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3273508"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3273510"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3273512"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3273514"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3273516"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3273518"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3273520"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3273521"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3273522"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3273524"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX",
+  "article": "3274210",
+  "name": "PTFIX 6/18X2,5-NS15A Verteilerblock, 18 Abgriffe 2,5 mm² + Einspeisung 6 mm² (57 A), 24 A, Push-in, auf NS 15, längs zur Tragschiene",
+  "data": {
+   "category": "terminal",
+   "width_mm": 58.1,
+   "height_mm": 28.6,
+   "poles": 1,
+   "current_a": 57,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": "Brücke zum Nachbarblock: FBS 2-5 (3030161); nicht direkt auf NS 35",
+   "type_name": "PTFIX 6/18X2,5-NS15A",
+   "block": "ptfix",
+   "points": 18,
+   "feed_mm2": 6,
+   "block_across": false,
+   "variants": [
+    {
+     "color": "",
+     "code": "GY",
+     "label": "grau",
+     "article": "3274210"
+    },
+    {
+     "color": "blue",
+     "code": "BU",
+     "label": "blau",
+     "article": "3274212"
+    },
+    {
+     "color": "red",
+     "code": "RD",
+     "label": "rot",
+     "article": "3274214"
+    },
+    {
+     "color": "yellow",
+     "code": "YE",
+     "label": "gelb",
+     "article": "3274216"
+    },
+    {
+     "color": "green",
+     "code": "GN",
+     "label": "grün",
+     "article": "3274218"
+    },
+    {
+     "color": "brown",
+     "code": "BN",
+     "label": "braun",
+     "article": "3274220"
+    },
+    {
+     "color": "white",
+     "code": "WH",
+     "label": "weiß",
+     "article": "3274222"
+    },
+    {
+     "color": "black",
+     "code": "BK",
+     "label": "schwarz",
+     "article": "3274224"
+    },
+    {
+     "color": "violet",
+     "code": "VT",
+     "label": "violett",
+     "article": "3274226"
+    },
+    {
+     "color": "pink",
+     "code": "PK",
+     "label": "altrosa",
+     "article": "3274227"
+    },
+    {
+     "color": "orange",
+     "code": "OG",
+     "label": "orange",
+     "article": "3274228"
+    },
+    {
+     "color": "pe",
+     "code": "FE",
+     "label": "grün-gelb",
+     "article": "3274230"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "3030116",
+  "name": "FBS 2-4 Steckbrücke 2-polig (PTFIX ...X1,5)",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "3030161",
+  "name": "FBS 2-5 Steckbrücke 2-polig (PTFIX ...X2,5, PT 2,5)",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "3030860",
+  "name": "RB ST 6-(2,5/4) Reduzierbrücke: Einspeisung PT 6 auf PTFIX ...X2,5-NS35A",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "3030873",
+  "name": "RB ST 10-(2,5/4) Reduzierbrücke: Einspeisung PT 10 auf PTFIX ...X2,5-NS35A",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "3030886",
+  "name": "RB ST 16-(2,5/4) Reduzierbrücke: Einspeisung PT 16 N auf PTFIX ...X2,5-NS35A",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "3030900",
+  "name": "RB PTPOWER 35-ST(2,5/4) Reduzierbrücke: Einspeisung PTPOWER 35 auf PTFIX ...X2,5-NS35A",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "3274054",
+  "name": "PTFIX-NS35 Tragschienenadapter NS 35, quer",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "3274057",
+  "name": "PTFIX-NS35A-FIX Tragschienenadapter NS 35, längs, mit Endhalterfunktion",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "3274056",
+  "name": "PTFIX-NS35A Tragschienenadapter NS 35, längs",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "3274059",
+  "name": "PTFIX-NS15A-FIX Tragschienenadapter NS 15, mit Endhalterfunktion",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "3274058",
+  "name": "PTFIX-NS15A Tragschienenadapter NS 15",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "3274060",
+  "name": "PTFIX-F Flansch zur Schraubmontage",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "3003116",
+  "name": "PTFIX 1,5-DF Deckelflansch zur Schraubmontage",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "0811969",
+  "name": "KLM 3 Gruppenkennzeichnungsträger",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "0201744",
+  "name": "MPS-MT Prüfstecker, Metallteil 2,3 mm",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "PTFIX Zubehör",
+  "article": "0201676",
+  "name": "MPS-IH RD Isolierhülse rot für Prüfstecker",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "CLIPLINE PT",
+  "article": "3212138",
+  "name": "PT 16 N Durchgangsklemme, Push-in, 76 A",
+  "data": {
+   "category": "terminal",
+   "width_mm": 12.2,
+   "height_mm": 70.3,
+   "poles": 1,
+   "current_a": 76,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Maße Näherungswerte"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "CLIPLINE PTPOWER",
+  "article": "3212064",
+  "name": "PTPOWER 35 Durchgangsklemme, Push-in, 125 A",
+  "data": {
+   "category": "terminal",
+   "width_mm": 15.2,
+   "height_mm": 82,
+   "poles": 1,
+   "current_a": 125,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Maße Näherungswerte"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "CLIPLINE PT",
+  "article": "3209549",
+  "name": "PT 2,5-TWIN Durchgangsreihenklemme, 3 Anschlüsse, 5,2 mm, Push-in, 24 A",
+  "data": {
+   "category": "terminal",
+   "width_mm": 5.2,
+   "height_mm": 60.5,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge Näherungswert; Brücke FBS 2-5 (3030161)",
+   "connections": 3
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "CLIPLINE PT",
+  "article": "3209552",
+  "name": "PT 2,5-TWIN BU Durchgangsreihenklemme, 3 Anschlüsse, 5,2 mm, Push-in, 24 A",
+  "data": {
+   "category": "terminal",
+   "width_mm": 5.2,
+   "height_mm": 60.5,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "blue",
+   "verified": false,
+   "note": "Länge Näherungswert; Art.-Nr. der Farbvariante bitte prüfen; Brücke FBS 2-5 (3030161)",
+   "connections": 3
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "CLIPLINE PT",
+  "article": "3209565",
+  "name": "PT 2,5-TWIN-PE Schutzleiterklemme, 3 Anschlüsse, 5,2 mm, Push-in, 24 A",
+  "data": {
+   "category": "terminal",
+   "width_mm": 5.2,
+   "height_mm": 60.5,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "pe",
+   "verified": false,
+   "note": "Länge Näherungswert; Art.-Nr. der Farbvariante bitte prüfen; Brücke FBS 2-5 (3030161)",
+   "connections": 3
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "CLIPLINE PT",
+  "article": "3209578",
+  "name": "PT 2,5-QUATTRO Durchgangsreihenklemme, 4 Anschlüsse, 5,2 mm, Push-in, 24 A",
+  "data": {
+   "category": "terminal",
+   "width_mm": 5.2,
+   "height_mm": 72.5,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge Näherungswert; Brücke FBS 2-5 (3030161)",
+   "connections": 4
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "CLIPLINE PT",
+  "article": "3209581",
+  "name": "PT 2,5-QUATTRO BU Durchgangsreihenklemme, 4 Anschlüsse, 5,2 mm, Push-in, 24 A",
+  "data": {
+   "category": "terminal",
+   "width_mm": 5.2,
+   "height_mm": 72.5,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "blue",
+   "verified": false,
+   "note": "Länge Näherungswert; Art.-Nr. der Farbvariante bitte prüfen; Brücke FBS 2-5 (3030161)",
+   "connections": 4
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Phoenix Contact",
+  "series": "CLIPLINE PT",
+  "article": "3209594",
+  "name": "PT 2,5-QUATTRO-PE Schutzleiterklemme, 4 Anschlüsse, 5,2 mm, Push-in, 24 A",
+  "data": {
+   "category": "terminal",
+   "width_mm": 5.2,
+   "height_mm": 72.5,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "pe",
+   "verified": false,
+   "note": "Länge Näherungswert; Art.-Nr. der Farbvariante bitte prüfen; Brücke FBS 2-5 (3030161)",
+   "connections": 4
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "WAGO",
+  "series": "TOPJOB S 2002",
+  "article": "2002-1301",
+  "name": "2002-1301 3-Leiter-Durchgangsklemme, 2,5 mm², 5,2 mm, Push-in CAGE CLAMP, 24 A",
+  "data": {
+   "category": "terminal",
+   "width_mm": 5.2,
+   "height_mm": 59,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": "Brücke 2002-402; Art.-Nr. orange/blau bitte prüfen",
+   "connections": 3,
+   "variants": [
+    {
+     "color": "",
+     "code": "1301",
+     "label": "grau",
+     "article": "2002-1301"
+    },
+    {
+     "color": "orange",
+     "code": "1302",
+     "label": "orange",
+     "article": "2002-1302"
+    },
+    {
+     "color": "red",
+     "code": "1303",
+     "label": "rot",
+     "article": "2002-1303"
+    },
+    {
+     "color": "blue",
+     "code": "1304",
+     "label": "blau",
+     "article": "2002-1304"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "WAGO",
+  "series": "TOPJOB S 2002",
+  "article": "2002-1307",
+  "name": "2002-1307 3-Leiter-Schutzleiterklemme, 2,5 mm², 5,2 mm, Push-in CAGE CLAMP",
+  "data": {
+   "category": "terminal",
+   "width_mm": 5.2,
+   "height_mm": 59,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "pe",
+   "verified": false,
+   "note": "Maße wie 2002-1301 angenommen",
+   "connections": 3
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "WAGO",
+  "series": "TOPJOB S 2002",
+  "article": "2002-1401",
+  "name": "2002-1401 4-Leiter-Durchgangsklemme, 2,5 mm², 5,2 mm, Push-in CAGE CLAMP, 24 A",
+  "data": {
+   "category": "terminal",
+   "width_mm": 5.2,
+   "height_mm": 72,
+   "poles": 1,
+   "current_a": 24,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge Näherungswert; Art.-Nr. blau bitte prüfen; Brücke 2002-402",
+   "connections": 4,
+   "variants": [
+    {
+     "color": "",
+     "code": "1401",
+     "label": "grau",
+     "article": "2002-1401"
+    },
+    {
+     "color": "blue",
+     "code": "1404",
+     "label": "blau",
+     "article": "2002-1404"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "WAGO",
+  "series": "TOPJOB S 2002",
+  "article": "2002-1407",
+  "name": "2002-1407 4-Leiter-Schutzleiterklemme, 2,5 mm², 5,2 mm, Push-in CAGE CLAMP",
+  "data": {
+   "category": "terminal",
+   "width_mm": 5.2,
+   "height_mm": 72,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "pe",
+   "verified": false,
+   "note": "Maße Näherungswerte",
+   "connections": 4
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "WAGO",
+  "series": "TOPJOB S 2002",
+  "article": "2002-1391",
+  "name": "2002-1391 Abschluss- und Zwischenplatte für 2002-13xx, 0,8 mm",
+  "data": {
+   "category": "terminal",
+   "width_mm": 0.8,
+   "height_mm": 59,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "WAGO",
+  "series": "TOPJOB S Zubehör",
+  "article": "2002-402",
+  "name": "2002-402 Steckbrücke 2-fach, isoliert (TOPJOB S 2,5 mm²)",
+  "data": {
+   "category": "accessory",
+   "width_mm": 0,
+   "height_mm": 0,
+   "poles": 1,
+   "current_a": null,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": ""
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN163A",
+  "name": "Phasenschiene 1-polig, Gabel, 12 Module, 10 mm², 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 1,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "cross_mm2": 10,
+   "connection": "fork",
+   "pole_layout": "L"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN163B",
+  "name": "Phasenschiene 1-polig, Gabel, 57 Module, 10 mm², 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 997.5,
+   "height_mm": 12,
+   "poles": 1,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 57,
+   "cross_mm2": 10,
+   "connection": "fork",
+   "pole_layout": "L"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN180A",
+  "name": "Phasenschiene 1-polig, Gabel, 12 Module, 16 mm², 80 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 1,
+   "current_a": 80,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "cross_mm2": 16,
+   "connection": "fork",
+   "pole_layout": "L"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN180B",
+  "name": "Phasenschiene 1-polig, Gabel, 57 Module, 16 mm², 80 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 997.5,
+   "height_mm": 12,
+   "poles": 1,
+   "current_a": 80,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 57,
+   "cross_mm2": 16,
+   "connection": "fork",
+   "pole_layout": "L"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN181B",
+  "name": "Phasenschiene 1-polig (mit Aussparung für Hilfsschalter), Gabel, 37 Module, 16 mm², 80 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 647.5,
+   "height_mm": 12,
+   "poles": 1,
+   "current_a": 80,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 37,
+   "cross_mm2": 16,
+   "connection": "fork",
+   "pole_layout": "L"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN263A",
+  "name": "Phasenschiene 2-polig, Gabel, 12 Module, 10 mm², 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 2,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "cross_mm2": 10,
+   "connection": "fork",
+   "pole_layout": "LN"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN263B",
+  "name": "Phasenschiene 2-polig, Gabel, 57 Module, 10 mm², 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 997.5,
+   "height_mm": 12,
+   "poles": 2,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 57,
+   "cross_mm2": 10,
+   "connection": "fork",
+   "pole_layout": "LN"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN280A",
+  "name": "Phasenschiene 2-polig, Gabel, 12 Module, 16 mm², 80 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 2,
+   "current_a": 80,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "cross_mm2": 16,
+   "connection": "fork",
+   "pole_layout": "LN"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN363M",
+  "name": "Phasenschiene 3-polig, Gabel, 6 Module, 10 mm², 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 105.0,
+   "height_mm": 12,
+   "poles": 3,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 6,
+   "cross_mm2": 10,
+   "connection": "fork",
+   "pole_layout": "L1L2L3"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN363N",
+  "name": "Phasenschiene 3-polig, Gabel, 9 Module, 10 mm², 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 157.5,
+   "height_mm": 12,
+   "poles": 3,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 9,
+   "cross_mm2": 10,
+   "connection": "fork",
+   "pole_layout": "L1L2L3"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN363A",
+  "name": "Phasenschiene 3-polig, Gabel, 12 Module, 10 mm², 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 3,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "cross_mm2": 10,
+   "connection": "fork",
+   "pole_layout": "L1L2L3"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN363F",
+  "name": "Phasenschiene 3-polig, Gabel, 12 Module, 10 mm², 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 3,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "cross_mm2": 10,
+   "connection": "fork",
+   "pole_layout": "L1L2L3"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN363B",
+  "name": "Phasenschiene 3-polig, Gabel, 57 Module, 10 mm², 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 997.5,
+   "height_mm": 12,
+   "poles": 3,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 57,
+   "cross_mm2": 10,
+   "connection": "fork",
+   "pole_layout": "L1L2L3"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN380A",
+  "name": "Phasenschiene 3-polig, Gabel, 12 Module, 16 mm², 80 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 3,
+   "current_a": 80,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "cross_mm2": 16,
+   "connection": "fork",
+   "pole_layout": "L1L2L3"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN380B",
+  "name": "Phasenschiene 3-polig, Gabel, 57 Module, 16 mm², 80 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 997.5,
+   "height_mm": 12,
+   "poles": 3,
+   "current_a": 80,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 57,
+   "cross_mm2": 16,
+   "connection": "fork",
+   "pole_layout": "L1L2L3"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN381B",
+  "name": "Phasenschiene 3-polig (mit Aussparung für Hilfsschalter), Gabel, 39 Module, 16 mm², 80 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 682.5,
+   "height_mm": 12,
+   "poles": 3,
+   "current_a": 80,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 39,
+   "cross_mm2": 16,
+   "connection": "fork",
+   "pole_layout": "L1L2L3"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN383B",
+  "name": "Phasenschiene 3-polig (mit Aussparung für Hilfsschalter), Gabel, 48 Module, 16 mm², 80 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 840.0,
+   "height_mm": 12,
+   "poles": 3,
+   "current_a": 80,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 48,
+   "cross_mm2": 16,
+   "connection": "fork",
+   "pole_layout": "L1L2L3"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN463A",
+  "name": "Phasenschiene 4-polig, Gabel, 12 Module, 10 mm², 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 4,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "cross_mm2": 10,
+   "connection": "fork",
+   "pole_layout": "L1L2L3N"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN463B",
+  "name": "Phasenschiene 4-polig, Gabel, 57 Module, 10 mm², 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 997.5,
+   "height_mm": 12,
+   "poles": 4,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 57,
+   "cross_mm2": 10,
+   "connection": "fork",
+   "pole_layout": "L1L2L3N"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN480A",
+  "name": "Phasenschiene 4-polig, Gabel, 12 Module, 16 mm², 80 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 4,
+   "current_a": 80,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "cross_mm2": 16,
+   "connection": "fork",
+   "pole_layout": "L1L2L3N"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN480B",
+  "name": "Phasenschiene 4-polig, Gabel, 57 Module, 16 mm², 80 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 997.5,
+   "height_mm": 12,
+   "poles": 4,
+   "current_a": 80,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 57,
+   "cross_mm2": 16,
+   "connection": "fork",
+   "pole_layout": "L1L2L3N"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN451D",
+  "name": "Phasenschiene 4-polig (3P+N), Gabel, 12 Module, 16 mm², 80 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 4,
+   "current_a": 80,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "cross_mm2": 16,
+   "connection": "fork",
+   "pole_layout": "L1L2L3N"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN451E",
+  "name": "Phasenschiene 4-polig (3P+N), Gabel, 57 Module, 16 mm², 80 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 997.5,
+   "height_mm": 12,
+   "poles": 4,
+   "current_a": 80,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 57,
+   "cross_mm2": 16,
+   "connection": "fork",
+   "pole_layout": "L1L2L3N"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN450D",
+  "name": "Phasenschiene 4-polig (3P+N-Einspeisung, 1P+N-Abgänge), Gabel, 12 Module, 16 mm², 80 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 4,
+   "current_a": 80,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "cross_mm2": 16,
+   "connection": "fork",
+   "pole_layout": "L1L2L3N"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene horizontal",
+  "article": "KDN450E",
+  "name": "Phasenschiene 4-polig (3P+N-Einspeisung, 1P+N-Abgänge), Gabel, 58 Module, 16 mm², 80 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 1015.0,
+   "height_mm": 12,
+   "poles": 4,
+   "current_a": 80,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 58,
+   "cross_mm2": 16,
+   "connection": "fork",
+   "pole_layout": "L1L2L3N"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "QuickBusbar",
+  "article": "KDS463A",
+  "name": "QuickBusbar 3-polig, 12 Module, 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 3,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "connection": "quick",
+   "pole_layout": "L1L2L3N"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "QuickBusbar",
+  "article": "KDS463AS",
+  "name": "QuickBusbar 4-polig, 12 Module, 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 4,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "connection": "quick",
+   "pole_layout": "L1L2L3N"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "QuickBusbar",
+  "article": "KDS463AT",
+  "name": "QuickBusbar 4-polig (4-fach), 12 Module, 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 4,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "connection": "quick",
+   "pole_layout": "L1L2L3N"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "QuickBusbar",
+  "article": "KDS563A",
+  "name": "QuickBusbar 1-polig (6-fach), 12 Module, 63 A",
+  "data": {
+   "category": "busbar",
+   "width_mm": 210.0,
+   "height_mm": 12,
+   "poles": 1,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Typenangaben laut Händlerliste; bitte mit Hager-Katalog abgleichen",
+   "orientation": "horizontal",
+   "modules": 12,
+   "connection": "quick",
+   "pole_layout": "L"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene vertikal",
+  "article": "KCF663L",
+  "name": "Phasenschiene vertikal 3P+N, 2-reihig, links, 125 mm, 63 A, 10 mm²",
+  "data": {
+   "category": "busbar",
+   "width_mm": 25,
+   "height_mm": 146,
+   "poles": 4,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus KCF668L (271 mm, 3-reihig) abgeleitet",
+   "orientation": "vertical",
+   "rows_span": 2,
+   "side": "links",
+   "row_pitch_mm": 125,
+   "cross_mm2": 10,
+   "pole_layout": "L1L2L3N"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene vertikal",
+  "article": "KCF668L",
+  "name": "Phasenschiene vertikal 3P+N, 3-reihig, links, 125 mm, 63 A, 10 mm²",
+  "data": {
+   "category": "busbar",
+   "width_mm": 25,
+   "height_mm": 271,
+   "poles": 4,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": true,
+   "note": "",
+   "orientation": "vertical",
+   "rows_span": 3,
+   "side": "links",
+   "row_pitch_mm": 125,
+   "cross_mm2": 10,
+   "pole_layout": "L1L2L3N"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene vertikal",
+  "article": "KCL363L",
+  "name": "Phasenschiene vertikal 3P, 2-reihig, links, 125 mm, 63 A, 10 mm²",
+  "data": {
+   "category": "busbar",
+   "width_mm": 25,
+   "height_mm": 146,
+   "poles": 3,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus KCF668L (271 mm, 3-reihig) abgeleitet",
+   "orientation": "vertical",
+   "rows_span": 2,
+   "side": "links",
+   "row_pitch_mm": 125,
+   "cross_mm2": 10,
+   "pole_layout": "L1L2L3"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene vertikal",
+  "article": "KCL363R",
+  "name": "Phasenschiene vertikal 3P, 2-reihig, rechts, 125 mm, 63 A, 10 mm²",
+  "data": {
+   "category": "busbar",
+   "width_mm": 25,
+   "height_mm": 146,
+   "poles": 3,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus KCF668L (271 mm, 3-reihig) abgeleitet",
+   "orientation": "vertical",
+   "rows_span": 2,
+   "side": "rechts",
+   "row_pitch_mm": 125,
+   "cross_mm2": 10,
+   "pole_layout": "L1L2L3"
+  }
+ },
+ {
+  "kind": "device",
+  "manufacturer": "Hager",
+  "series": "Phasenschiene vertikal",
+  "article": "KCL368L",
+  "name": "Phasenschiene vertikal 3P, 3-reihig, links, 125 mm, 63 A, 10 mm²",
+  "data": {
+   "category": "busbar",
+   "width_mm": 25,
+   "height_mm": 271,
+   "poles": 3,
+   "current_a": 63,
+   "characteristic": "",
+   "rcd_ma": null,
+   "rcd_type": "",
+   "color": "",
+   "verified": false,
+   "note": "Länge aus KCF668L (271 mm, 3-reihig) abgeleitet",
+   "orientation": "vertical",
+   "rows_span": 3,
+   "side": "links",
+   "row_pitch_mm": 125,
+   "cross_mm2": 10,
+   "pole_layout": "L1L2L3"
+  }
+ },
+ {
+  "kind": "device",
   "manufacturer": "Allgemein",
   "series": "Zähler",
   "article": "mME-eHZ",

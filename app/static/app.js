@@ -10,7 +10,10 @@ function t(s, v) {
   if (v) for (const k in v) o = o.replaceAll('{' + k + '}', v[k]);
   return o;
 }
-const CAT_KEYS = { ls: 'LS-Schalter', rcd: 'FI-Schalter', rcbo: 'FI/LS', afdd: 'Brandschutzschalter', spd: 'Überspannungsschutz', switch: 'Schalter', meter: 'Zähler', hlak: 'Hauptleitungsabzweigklemmen', terminal: 'Reihenklemmen', relay: 'Schaltgeräte', blank: 'Leerplätze', other: 'Sonstiges' };
+const CAT_KEYS = { ls: 'LS-Schalter', rcd: 'FI-Schalter', rcbo: 'FI/LS', afdd: 'Brandschutzschalter', spd: 'Überspannungsschutz', switch: 'Schalter', meter: 'Zähler', hlak: 'Hauptleitungsabzweigklemmen', terminal: 'Reihenklemmen', relay: 'Schaltgeräte', blank: 'Leerplätze', other: 'Sonstiges', busbar: 'Phasenschienen', accessory: 'Zubehör' };
+// nicht auf der Hutschiene platzierbar (nur im Katalog / später in der Verbindungsansicht)
+const NOT_PLACEABLE = ['busbar', 'accessory'];
+const TERM_COLS = [['', 'grau'], ['blue', 'blau (N)'], ['pe', 'grün-gelb (PE)'], ['brown', 'braun'], ['black', 'schwarz'], ['red', 'rot'], ['yellow', 'gelb'], ['green', 'grün'], ['white', 'weiß'], ['violet', 'violett'], ['pink', 'altrosa'], ['orange', 'orange']];
 const MOUNT = { AP: 'Aufputz', UP: 'Unterputz', HW: 'Hohlwand' };
 const catName = k => t(CAT_KEYS[k] || k);
 const loc = () => (LANG === 'en' ? 'en' : 'de');
@@ -224,7 +227,7 @@ async function viewEditor(cid) {
   const mans = [...new Set(ed.devs.map(d => d.manufacturer))];
   app.innerHTML = `<div class="editor">
    <aside class="pane left"><div class="head"><div class="two"><select id="pman" aria-label="${t('Hersteller')}"><option value="">${t('Alle Hersteller')}</option>${mans.map(m => `<option>${h(m)}</option>`).join('')}</select>
-      <select id="pcat" aria-label="${t('Art')}"><option value="">${t('Alle Arten')}</option>${Object.keys(CAT_KEYS).map(k => `<option value="${k}">${catName(k)}</option>`).join('')}</select></div>
+      <select id="pcat" aria-label="${t('Art')}"><option value="">${t('Alle Arten')}</option>${Object.keys(CAT_KEYS).filter(k => !NOT_PLACEABLE.includes(k)).map(k => `<option value="${k}">${catName(k)}</option>`).join('')}</select></div>
       <input id="psearch" placeholder="${t('Suchen: B16, FI 40, PT 2,5 …')}" style="margin-top:8px">
       <div class="legend"><span class="w p1">${t('1-polig')}</span><span class="w p2">${t('2-polig')}</span><span class="w p3">${t('3-polig')}</span><span class="w p4">${t('4-polig')}</span></div></div>
       <div class="body" style="padding:0"><ul class="pal" id="pal"></ul></div></aside>
@@ -248,8 +251,8 @@ async function viewEditor(cid) {
 }
 function drawPalette() {
   const m = $('#pman').value, c = $('#pcat').value, words = $('#psearch').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  let list = ed.devs.filter(d => (!m || d.manufacturer === m || d.manufacturer === 'Allgemein') && (!c || d.category === c));
-  if (words.length) list = list.filter(d => { const s = `${d.manufacturer} ${d.article} ${d.name} ${d.characteristic || ''}${d.current_a || ''}`.toLowerCase(); return words.every(w => s.includes(w)); });
+  let list = ed.devs.filter(d => !NOT_PLACEABLE.includes(d.category) && (!m || d.manufacturer === m || d.manufacturer === 'Allgemein') && (!c || d.category === c));
+  if (words.length) list = list.filter(d => { const s = `${d.manufacturer} ${d.article} ${d.name} ${d.characteristic || ''}${d.current_a || ''} ${(d.variants || []).map(v => v.article + ' ' + v.label).join(' ')}`.toLowerCase(); return words.every(w => s.includes(w)); });
   let out = '', last = '';
   const order = Object.keys(CAT_KEYS);
   list.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category) || a.manufacturer.localeCompare(b.manufacturer) || (a.poles || 0) - (b.poles || 0) || (a.characteristic || '').localeCompare(b.characteristic || '') || (a.current_a || 0) - (b.current_a || 0));
@@ -447,6 +450,8 @@ function drawInspector() {
     const d = it.dev, prot = ['ls', 'rcbo', 'afdd'].includes(d.category), rcds = cfg.items.filter(i => i.dev.category === 'rcd');
     el.innerHTML = `<div class="info"><b class="mono">${h(d.article)}</b> · ${h(d.manufacturer)}<br>${h(d.name)}<br>${teStr(d.width_mm)} · ${d.width_mm} × ${d.height_mm} mm
       ${d.verified === false ? `<br><span class="badge warn">${t('Maße ungeprüft')}</span> ` + h(d.note || t('bitte mit Datenblatt abgleichen')) : (d.note ? '<br>' + h(d.note) : '')}</div>
+      ${d.variants?.length ? `<label>${t('Farbe')}</label><select id="ivar">${d.variants.map((v, i) => `<option value="${i}" ${v.article === d.article ? 'selected' : ''}>${h(t(v.label))} · ${h(v.article)}</option>`).join('')}</select>` : ''}
+      ${d.category === 'terminal' ? `<label class="chk" style="margin-top:10px"><input type="checkbox" id="ibridge" ${it.bridge ? 'checked' : ''}> ${t('Mit Steckbrücke zum rechten Nachbarn verbunden')}</label>` : ''}
       <label>${t('Kennzeichnung')}</label><input data-f="tag" value="${h(it.tag)}" placeholder="${t('z. B. F3')}">
       <label>${t('Funktion')}</label><input data-f="function" value="${h(it.function)}" placeholder="${t('z. B. Steckdosen')}" list="fnlist">
       <datalist id="fnlist">${FN.map(x => `<option>${h(t(x))}</option>`).join('')}</datalist>
@@ -472,6 +477,8 @@ function drawInspector() {
       if (ev.target.checked) cfg.items.filter(i => i.rcd_id === it.id && !i.phase).forEach(autoPhase);
       save();
     };
+    if ($('#ivar')) $('#ivar').onchange = ev => { const v = d.variants[+ev.target.value]; d.color = v.color; d.article = v.article; save(); drawInspector(); };
+    if ($('#ibridge')) $('#ibridge').onchange = ev => { it.bridge = ev.target.checked; save(); };
     $('#il').onclick = () => shift(it.id, -1); $('#ir').onclick = () => shift(it.id, 1);
     $('#idel').onclick = () => removeItem(it.id);
     $('#idup').onclick = () => {
@@ -502,6 +509,15 @@ function drawInspector() {
       <label>${t('Notizen (erscheinen im Ausdruck)')}</label><textarea id="notes" rows="4">${h(cfg.notes || '')}</textarea>
       <label class="chk" style="margin-top:12px"><input type="checkbox" id="cover" ${cfg.view?.cover ? 'checked' : ''}> ${t('Abdeckung mit Beschriftungsfeld anzeigen')}</label>
       <label>${t('Schriftgröße der Beschriftung (Ansicht und PDF)')}</label><select id="lscale">${[[1, '100 %'], [1.3, '130 %'], [1.6, '160 %'], [2, '200 %']].map(([v, l]) => `<option value="${v}" ${(+cfg.view?.label_scale || 1.3) === v ? 'selected' : ''}>${l}${v === 1.3 ? ' (' + t('Standard') + ')' : ''}</option>`).join('')}</select>
+      <h2>${t('Einspeisung')}</h2>
+      <div class="two"><div><label>${t('Netz')}</label><select data-feed="phases">${[['', t('nicht angeben')], ['1', t('1-phasig (L, N, PE)')], ['3', t('3-phasig (L1, L2, L3, N, PE)')]].map(([k, l]) => `<option value="${k}" ${String(cfg.feed?.phases || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div><label>${t('Netzform')}</label><select data-feed="system">${['TN-S', 'TN-C-S', 'TN-C', 'TT'].map(k => `<option ${(cfg.feed?.system || 'TN-S') === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div><label>${t('Kabel')}</label><input data-feed="cable" value="${h(cfg.feed?.cable || '')}" placeholder="${t('z. B. NYM-J 5×10')}" list="cablelist"></div>
+      <div><label>${t('Querschnitt mm²')}</label><select data-feed="mm2">${['', 1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95].map(k => `<option value="${k}" ${String(cfg.feed?.mm2 || '') === String(k) ? 'selected' : ''}>${k ? num(k) : '–'}</option>`).join('')}</select></div>
+      <div><label>${t('Vorsicherung A')}</label><input type="number" min="0" step="1" data-feed="fuse_a" value="${cfg.feed?.fuse_a || ''}" placeholder="${t('z. B. 50')}"></div>
+      <div><label>${t('Einführung')}</label><select data-feed="entry">${[['top', t('oben')], ['bottom', t('unten')]].map(([k, l]) => `<option value="${k}" ${(cfg.feed?.entry || 'top') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div><label>${t('Position')}</label><select data-feed="side">${[['left', t('links')], ['middle', t('Mitte')], ['right', t('rechts')]].map(([k, l]) => `<option value="${k}" ${(cfg.feed?.side || 'left') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+      <datalist id="cablelist">${['NYM-J 3×1,5', 'NYM-J 3×2,5', 'NYM-J 5×2,5', 'NYM-J 5×4', 'NYM-J 5×6', 'NYM-J 5×10', 'NYM-J 5×16', 'NYY-J 5×10', 'NYY-J 5×16', 'NYY-J 5×25', 'NYY-J 4×35'].map(x => `<option>${x}</option>`).join('')}</datalist>
       <label>${t('PE/N-Klemmenblöcke im Schrank')}</label><div class="row">${[['top', t('oben')], ['middle', t('Mitte')], ['bottom', t('unten')]].map(([k, l]) => `<label class="chk" style="margin:0"><input type="checkbox" data-pen="${k}" ${(e.pen_blocks || ['top', 'bottom']).includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</div>
       <h2>${t('Als Datei')}</h2><div class="row"><a class="btn sm" href="/api/configs/${ed.id}/svg" target="_blank">${t('SVG-Bild')}</a><a class="btn sm" href="/api/configs/${ed.id}/json">JSON</a>
         <a class="btn sm" href="${q(`/api/configs/${ed.id}/pdf?download=1`)}">${t('PDF speichern')}</a></div>`;
@@ -509,6 +525,14 @@ function drawInspector() {
     $('#notes').oninput = ev => { cfg.notes = ev.target.value; save(400); };
     $('#cover').onchange = ev => { cfg.view = { ...(cfg.view || {}), cover: ev.target.checked }; save(); };
     $('#lscale').onchange = ev => { cfg.view = { ...(cfg.view || {}), label_scale: +ev.target.value }; save(); };
+    $$('[data-feed]', el).forEach(i => {
+      const set = () => {
+        const f = { ...(cfg.feed || {}) }, k = i.dataset.feed, v = i.value.trim();
+        if (k === 'mm2' || k === 'fuse_a') { if (v) f[k] = parseFloat(v.replace(',', '.')); else delete f[k]; } else f[k] = v;
+        cfg.feed = f; save(i.tagName === 'SELECT' ? 0 : 400);
+      };
+      if (i.tagName === 'SELECT') i.onchange = set; else i.oninput = set;
+    });
     $$('[data-pen]', el).forEach(c => c.onchange = () => { e.pen_blocks = $$('[data-pen]', el).filter(x => x.checked).map(x => x.dataset.pen); save(); });
     $('#xfer').onclick = transferDialog;
     $('#chg').onclick = async () => {
@@ -596,6 +620,11 @@ async function labelDialog() {
   const chk = (k, label) => `<label class="chk"><input type="checkbox" name="${k}" ${o[k] ? 'checked' : ''}> ${label}</label>`;
   const sel = (k, opts) => `<select name="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(o[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   await dialog(t('Etiketten / Beschriftungsstreifen'), `<div class="lblgrid"><div>
+      <label>${t('Vorlage')}</label>${sel('style', [['strip', t('Beschriftungsstreifen (durchgehend je Reihe)')], ['window', t('Hager Fenster-Etiketten (einzeln je Gerät)')]])}
+      <div class="two" id="winopts"><div><label>${t('Etikettbreite je TE mm')}</label><input type="number" name="win_w" min="5" max="20" step="0.5" value="${o.win_w}"></div>
+      <div><label>${t('Etiketthöhe 1 TE mm')}</label><input type="number" name="win_h" min="3" max="40" step="0.5" value="${o.win_h}"></div>
+      <div><label>${t('Etiketthöhe ab 2 TE (FI) mm')}</label><input type="number" name="win_h2" min="3" max="40" step="0.5" value="${o.win_h2}"></div></div>
+      <div class="info" id="wininfo">${t('Für das Beschriftungsfenster der Hager-LS und -FI. Hager nennt für LS-Etiketten 15 × 5 mm (MZ176); das passt für die Kennzeichnung (z. B. F12). Bei FI und anderen breiteren Geräten reicht das Etikett über alle Module, dort passt auch die Funktion. Die Maße sind Startwerte: bitte an einem Gerät nachmessen und hier anpassen. Die Farben nach Funktion bleiben erhalten.')}</div>
       <div class="two"><div><label>${t('Modulbreite (1 TE)')}</label>${sel('module', [[17.5, '17,5 mm'], [17.8, '17,8 mm'], [18, '18 mm'], [18.5, '18,5 mm']])}</div>
       <div><label>${t('Höhe mm')}</label><input type="number" name="height" min="6" max="80" step="0.5" value="${o.height}"></div>
       <div><label>${t('Schriftgröße mm')}</label><input type="number" name="font" min="1.5" max="8" step="0.1" value="${o.font}"></div>
@@ -631,7 +660,17 @@ async function labelDialog() {
         pages = r.pages; show();
         if (persist) { ed.cfg.labels = r.options; save(); }
       };
+      const winUi = () => { const w = $('[name=style]', f).value === 'window'; $('#winopts', f).hidden = !w; $('#wininfo', f).hidden = !w; $('[name=height]', f).closest('div').hidden = w; };
       $$('input,select', f).forEach(i => i.onchange = () => upd(true).catch(e => toast(e.message, true)));
+      $('[name=style]', f).onchange = ev => {
+        // Vorlage gewählt: passende Werte eintragen (Farben bleiben wie eingestellt)
+        const pre = ev.target.value === 'window'
+          ? { module: '17.5', win_w: 15, win_h: 5, win_h2: 5, font: 3, orient: 'horizontal', tag: true, function: false, room: false, rating: false, phase: false, frame: 'solid', gap: 4 }
+          : { height: 25, font: 3, orient: 'auto', tag: true, function: true, room: true, phase: true, gap: 6 };
+        for (const [k, v] of Object.entries(pre)) { const i = $(`[name=${k}]`, f); if (!i) continue; if (i.type === 'checkbox') i.checked = v; else i.value = v; }
+        winUi(); upd(true).catch(e => toast(e.message, true));
+      };
+      winUi();
       $('#lpall', f).onchange = () => show(); // nur Ansicht, löst kein Speichern aus
       // Farbregeln: werden global gespeichert, danach Vorschau und Editor-Ansicht neu laden
       let rules = [], defaults = [];
@@ -751,7 +790,7 @@ async function editCatalog(x, kind) {
   const body = `<div class="two">${inp('manufacturer', t('Hersteller'))}${inp('series', t('Serie'))}${inp('article', t('Artikel / Typ'))}${inp('name', t('Bezeichnung'))}
     ${kind === 'device' ? `<div><label>${t('Art')}</label><select name="category">${Object.keys(CAT_KEYS).map(k => `<option value="${k}" ${x.category === k ? 'selected' : ''}>${catName(k)}</option>`).join('')}</select></div>
       ${inp('width_mm', t('Breite mm (1 TE = 17,5)'), 'number', '0.1')}${inp('height_mm', t('Höhe mm'), 'number', '0.1')}${inp('poles', t('Pole'), 'number', '1')}${inp('current_a', t('Nennstrom A'), 'number', '0.1')}${inp('characteristic', t('Charakteristik (B, C …)'))}${inp('rcd_ma', t('Fehlerstrom mA'), 'number', '1')}${inp('rcd_type', t('FI-Typ (A, F, B …)'))}
-      <div><label>${t('Klemmenfarbe')}</label><select name="color">${[['', t('grau')], ['blue', t('blau (N)')], ['pe', t('grün-gelb (PE)')], ['brown', t('braun')], ['black', t('schwarz')]].map(([k, v]) => `<option value="${k}" ${x.color === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div><label>${t('Klemmenfarbe')}</label><select name="color">${TERM_COLS.map(([k, v]) => `<option value="${k}" ${x.color === k ? 'selected' : ''}>${t(v)}</option>`).join('')}</select></div>
       <div><label>${t('Zählerart (nur Zähler)')}</label><select name="meter_type">${[['', '–'], ['mme', t('mME, digital')], ['ferraris', t('kME, Ferraris')], ['imsys', t('iMSys, Smart Meter')]].map(([k, v]) => `<option value="${k}" ${(x.meter_type || '') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`
       : `${inp('height_mm', t('Höhe mm'), 'number', '0.1')}${inp('width_mm', t('Breite mm'), 'number', '0.1')}${inp('depth_mm', t('Tiefe mm'), 'number', '0.1')}${inp('fields', t('Felder nebeneinander'), 'number', '1')}${inp('rows', t('Reihen je Feld'), 'number', '1')}${inp('te_per_row', t('TE je Reihe'), 'number', '1')}${inp('row_pitch_mm', t('Reihenabstand mm'), 'number', '1')}
       <div><label>${t('Montage')}</label><select name="mount">${Object.entries(MOUNT).map(([k, v]) => `<option value="${k}" ${x.mount === k ? 'selected' : ''}>${t(v)}</option>`).join('')}</select></div>

@@ -13,7 +13,7 @@ from .render import CAT_LABEL, DEFAULT_LABEL_RULES, PHASE_COLOR, TE, clean_rules
 
 FONT = 'font-family="DejaVu Sans, Arial, Helvetica, sans-serif"'
 CAT_LABEL_EN = {"ls": "MCB", "rcd": "RCD", "rcbo": "RCBO", "afdd": "AFDD", "spd": "Surge protection", "switch": "Switch",
-                "terminal": "Terminal block", "hlak": "Main branch terminal", "relay": "Switching device", "meter": "Meter", "blank": "Blank", "other": "Other"}
+                "terminal": "Terminal block", "hlak": "Main branch terminal", "relay": "Switching device", "meter": "Meter", "blank": "Blank", "other": "Other", "busbar": "Busbar", "accessory": "Accessory"}
 S = {
     "csv_head": (["Reihe", "Position", "Kennzeichnung", "Funktion", "Raum", "Hersteller", "Artikel", "Bezeichnung", "Kategorie", "Pole",
                   "Nennstrom A", "Charakteristik", "FI mA", "Außenleiter", "Zugeordneter FI", "Breite mm", "Breite TE", "Notiz", "Markierung", "Leiter je Klemme"],
@@ -232,7 +232,12 @@ def to_pdf(cfg, name, profile_name, media_dir, lang="de", parts=("overview", "de
 
 # ------------------------------------------------------------------ Etiketten (Beschriftungsstreifen, Maßstab 1:1)
 LABEL_DEFAULTS = dict(height=25.0, module=17.5, font=3.0, tag=True, function=True, room=True, rating=False, phase=True,
-                      frame="solid", orient="auto", bold_tag=True, upper=False, terminals=False, gap=6.0, colors=True)
+                      frame="solid", orient="auto", bold_tag=True, upper=False, terminals=False, gap=6.0, colors=True,
+                      style="strip", win_w=15.0, win_h=5.0, win_h2=5.0)
+# Hager-Beschriftungsfenster: Einzeletikett MZ176 für LS = 15 x 5 mm (Hager-Datenblatt). Bei breiteren Geräten
+# (FI, FI/LS) wird das Etikett über alle Module gezogen. Die Fenstermaße selbst veröffentlicht Hager nicht.
+LABEL_PRESETS = {"hager_window": dict(style="window", module=17.5, win_w=15.0, win_h=5.0, win_h2=5.0, font=3.0, orient="horizontal",
+                                      tag=True, function=False, room=False, rating=False, phase=False, frame="solid", gap=4.0)}
 
 
 def label_opts(raw):
@@ -250,6 +255,11 @@ def label_opts(raw):
                 o[k] = str(v)
         except (TypeError, ValueError):
             pass
+    if o["style"] not in ("strip", "window"):
+        o["style"] = "strip"
+    o["win_w"] = min(max(o["win_w"], 5), 20)
+    o["win_h"] = min(max(o["win_h"], 3), 40)
+    o["win_h2"] = min(max(o["win_h2"], 3), 40)
     o["height"] = min(max(o["height"], 6), 80)
     o["module"] = min(max(o["module"], 15), 20)
     o["font"] = min(max(o["font"], 1.5), 8)
@@ -273,8 +283,9 @@ def _label_cell(it, x, y, w, h, o, rules=None):
     s.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="{bg}" {frame}/>')
     top = 0.0
     if o["phase"] and it.get("phase") in PHASE_COLOR:
-        s.append(f'<rect x="{x+0.3:.2f}" y="{y+0.3:.2f}" width="{w-0.6:.2f}" height="1.6" fill="{PHASE_COLOR[it["phase"]]}"/>')
-        top = 2.0
+        bar = 1.6 if h >= 10 else 0.8
+        s.append(f'<rect x="{x+0.3:.2f}" y="{y+0.3:.2f}" width="{w-0.6:.2f}" height="{bar}" fill="{PHASE_COLOR[it["phase"]]}"/>')
+        top = bar + 0.4
     up = (lambda t: t.upper()) if o["upper"] else (lambda t: t)
     parts = []
     if o["tag"] and it.get("tag"):
@@ -288,6 +299,26 @@ def _label_cell(it, x, y, w, h, o, rules=None):
     if not parts:
         return "".join(s)
     size = o["font"]
+    if o["style"] == "window":
+        # kleines Fenster: eine Zeile je verfügbarer Höhe, Schrift notfalls bis zur Breite verkleinern
+        joined = " ".join(t for t, _ in parts) if w < 25 else None
+        if joined is not None:
+            parts = [(joined, parts[0][1])]
+        size = min(size, (h - top - 0.8) * 0.8)
+        lh = size * 1.15
+        mx = max(1, int((h - top - 0.4) / lh))
+        lines = []
+        for txt, wt in parts:
+            for ln in _wrap_w(txt, w - 1, size):
+                lines.append((ln, wt))
+        lines = lines[:mx]
+        longest = max(len(ln) for ln, _ in lines)
+        if longest * size * 0.6 > w - 1:
+            size = max(1.2, (w - 1) / (longest * 0.6))
+        y0 = y + top + (h - top - len(lines) * lh) / 2 + size * 0.85
+        for i, (ln, wt) in enumerate(lines):
+            s.append(f'<text x="{x+w/2:.2f}" y="{y0+i*lh:.2f}" font-size="{size:.2f}" font-weight="{wt}" text-anchor="middle" fill="{fg}">{esc(ln)}</text>')
+        return "".join(s)
     vertical = o["orient"] == "vertical" or (o["orient"] == "auto" and w < 30)
     # lange Wörter nicht mitten im Wort umbrechen: Schrift für diese Zelle bis auf 60 % verkleinern
     room_len = (h - top - 2) if vertical else (w - 2)
@@ -329,6 +360,9 @@ def label_pages(cfg, name, raw_opts=None, lang="de"):
     k = o["module"] / TE
     pw, ph, mx, top, bottom = 297.0, 210.0, 12.0, 24.0, 14.0
     strips = []
+    win = o["style"] == "window"
+    if win:
+        o["height"] = max(o["win_h"], o["win_h2"])
     for r in g["rows"]:
         cells = [(c["item"], c["w"] * k) for c in r["items"]]
         if not any(_label_cell(it, 0, 0, w, o["height"], o, rules) for it, w in cells):
@@ -349,7 +383,13 @@ def label_pages(cfg, name, raw_opts=None, lang="de"):
         body.append(f'<text x="{mx:.2f}" y="{y+o["height"]/2+1:.2f}" font-size="2.6" fill="#888">{tr("row", lang)[0]}{row}{"abcdef"[n] if n else ""}</text>')
         x = mx + 10
         for it, w in part:
-            body.append(_label_cell(it, x, y, w, o["height"], o, rules))
+            if win:
+                mods = max(1, round(w / o["module"]))
+                ww = w - (o["module"] - o["win_w"])
+                hh = o["win_h"] if mods < 2 else o["win_h2"]
+                body.append(_label_cell(it, x + (w - ww) / 2, y, ww, hh, o, rules))
+            else:
+                body.append(_label_cell(it, x, y, w, o["height"], o, rules))
             x += w
         y += o["height"] + o["gap"]
     if body or not pages:
