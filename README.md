@@ -179,6 +179,22 @@ warns about wires whose conductor does not match the terminal, wires too thin fo
 the wrong busbar pin and busbars longer than the DIN rail. Busbars are always drawn; wires and terminals only
 in the advanced view (and then also in the PDF). The MCP tool `get_board` lists supply, busbars and wires.
 
+### PTFIX configurator
+
+**PTFIX** in the editor toolbar assembles Phoenix Contact PTFIX distribution blocks: cross-section (2.5 or 1.5 mm²),
+mounting on NS 35 (along or across the rail), row, and a list of blocks from left to right with size (6/12/18
+taps), 6 mm² feed-in, colour and plug-in bridge to the next block. Blocks mounted along the rail can be fed from
+a PT 16 N or PTPOWER 35 through a reducing bridge; end clamps are optional. A scale preview, the width in modules
+and the bill of materials update while you edit. The assembly is placed as ordinary devices (colour, article and
+bridges set) and can be reopened from the device tab. PTFIX 1.5 only exists as a base block, so the rail adapter
+is added to the bill of materials (please check the match).
+
+### Bill of materials
+
+**Bill of materials** in the editor toolbar lists every device with its article number, plus plug-in bridges
+(picked from both neighbours: FBS 2-5, FBS 2-4, reducing bridges, WAGO 2002-402), rail adapters, end clamps and
+busbars; download as CSV. The MCP tool `get_board` includes it.
+
 ## Catalog
 
 The starter catalog contains small distribution boards from ABB (ComfortLine Compact CA/CU, UK600), Hager

@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
 
-from . import apitokens, backup, connect, catalog_io, cloud, export, render, updater
+from . import apitokens, backup, bom, connect, catalog_io, cloud, export, render, updater
 from .checks import run_checks, stats
 from .render import render_svg
 from .version import REPO_URL, VERSION
@@ -415,6 +415,28 @@ def config_csv(cid: int, request: Request, light: int = 0):
     fn = _fname(r["name"] + ("-light" if light else ""), "csv")
     return Response(export.to_csv(json.loads(r["data"]), lang_of(request), bool(light)), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="{fn}"'})
+
+
+@app.get("/api/configs/{cid}/bom")
+def config_bom(cid: int, request: Request):
+    """Stückliste; ?format=csv als Download."""
+    with db() as c:
+        r, _ = load_config(c, request, cid)
+    en = lang_of(request) == "en"
+    rows = bom.bom(json.loads(r["data"]), en)
+    if request.query_params.get("format") == "csv":
+        fn = _fname(r["name"] + ("-bom" if en else "-stueckliste"), "csv")
+        return Response(bom.to_csv(rows, en), media_type="text/csv; charset=utf-8", headers={"Content-Disposition": f'attachment; filename="{fn}"'})
+    return dict(rows=rows)
+
+
+@app.post("/api/bom")
+def bom_preview(request: Request, body: dict = Body(...)):
+    """Stückliste für einen Entwurf (PTFIX-Konfigurator); rechnet nur, speichert nichts."""
+    items = body.get("items")
+    if not isinstance(items, list) or len(items) > 200 or not all(isinstance(i, dict) and isinstance(i.get("dev"), dict) for i in items):
+        raise HTTPException(400, "items fehlt")
+    return dict(rows=bom.bom(dict(items=items), lang_of(request) == "en"))
 
 
 @app.get("/api/configs/{cid}/labels")

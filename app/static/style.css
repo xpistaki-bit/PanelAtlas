@@ -212,3 +212,10 @@ table.toks td small{color:var(--mute)}
 .connrow .cond{display:inline-block;min-width:30px;text-align:center;border-radius:4px;padding:0 4px;color:#fff;background:#5d4037;font-weight:700;font-size:11px}
 .connrow .c-L1,.connrow .c-L{background:#7a4a22}.connrow .c-L2{background:#2a2a2a}.connrow .c-L3{background:#8f9499}.connrow .c-N{background:#2f6fd0}
 .connrow .c-PE,.connrow .c-PEN{background:linear-gradient(90deg,#3f9b3f 50%,#e8d21d 50%);color:#111}
+.ptx{display:grid;grid-template-columns:minmax(330px,1fr) minmax(300px,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.ptx{grid-template-columns:1fr}}
+.ptxb{display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line,#e3e3dc);flex-wrap:wrap}
+.ptxb select{width:auto}.ptxb .chk{margin:0;font-size:12.5px}.ptxb .grow{flex:1}
+table.bom{width:100%;border-collapse:collapse;font-size:12.5px}
+table.bom th,table.bom td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line,#e3e3dc);vertical-align:top}
+table.bom td:first-child,table.bom th:first-child{text-align:right;width:3em}

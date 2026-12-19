@@ -16,6 +16,7 @@ import uuid
 
 from fastapi import HTTPException
 
+from . import bom
 from .checks import run_checks, stats
 from .export import CAT_LABEL_EN, rows_table
 from .render import CAT_LABEL, layout
@@ -49,7 +50,8 @@ TOOLS = [
     dict(name="get_board", title="Board details",
          description="Full layout of one distribution board: enclosure, every DIN-rail row with used/free modules and its devices from left "
                      "to right (position, designation, function, room, device, rating, poles, phase, RCD it is assigned to, width, note) "
-                     "plus the results of the board check (overfilled rows, missing RCD, unassigned phase …).",
+                     "plus supply, busbars, wires, the bill of materials (devices, plug-in bridges, adapters, busbars with article numbers) "
+                     "and the results of the board check (overfilled rows, missing RCD, unassigned phase …).",
          inputSchema={"type": "object", "properties": {"board_id": ID("Board id from list_boards or find_circuits")}, "required": ["board_id"]}),
     dict(name="find_circuits", title="Find circuits",
          description="Search circuits and devices across all boards (or one profile) by designation (F3), function ('Küche', 'Rollladen'), "
@@ -698,6 +700,7 @@ def t_get_board(tok, args):
     return _clean(dict(id=r["id"], name=r["name"], profile=r["pname"], location=cfg.get("location"), updated=r["updated"],
                        enclosure=_enclosure(cfg.get("enclosure") or {}), used_te=st["used_te"], free_te=st["free_te"], total_te=st["total_te"],
                        rows=rows, supply=cfg.get("feed") or None, busbars=_busbars(cfg) or None, wires=_wires(cfg) or None,
+                       bill_of_materials=[{k: v for k, v in x.items() if v not in ("", None)} for x in bom.bom(cfg, lang == "en")] or None,
                        check=_checks(cfg, lang) or None))
 
 
