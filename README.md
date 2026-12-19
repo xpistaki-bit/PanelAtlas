@@ -153,13 +153,20 @@ RCDs instead of a continuous strip. Hager states 15 × 5 mm for MCB labels (MZ17
 (e.g. F12). On RCDs and other wider devices the label spans all modules. Hager does not publish the window
 size itself, so width per module and heights are adjustable; colours by function are kept.
 
-### Supply
+### Supply cable
 
-In the enclosure tab the supply can be described: single- or three-phase, earthing system (TN-S, TN-C-S, TN-C,
-TT), cable, cross-section, upstream fuse, and where the cable enters (top or bottom, left, middle or right). The
-cable is drawn with its cores in the enclosure view. The check warns when a single-phase supply feeds 3-pole
-devices or circuits on L2/L3, and when the upstream fuse is larger than the rough current-carrying capacity of
-the cross-section.
+**Supply cable** in the editor toolbar (or the enclosure tab) adds the cable feeding the board: either before the
+meter (unmetered, from the service connection; the cores can be connected to the meter's input terminals in one
+click) or after the meter (feeder from the meter cabinet into a sub-distribution board). Phases, earthing system,
+cable, cross-section, upstream fuse, length, entry and position are drawn at the cable entry. The check warns
+about a 1-phase supply with 3-pole devices, a fuse too large for the cross-section, and a supply before the meter
+without a meter in the board.
+
+### Terminal blocks and DIN rails
+
+In the enclosure tab, each PE/N terminal block position (top, middle, bottom) can hold the PE/N block, nothing,
+or – top and bottom – an extra DIN rail, e.g. for Phoenix PTFIX distribution blocks. The extra rail behaves like
+any other row. A removed terminal block can be restored from the toast (“Undo”) or in the enclosure tab.
 
 ### Bridges and colour variants
 
@@ -177,7 +184,9 @@ their pins (L1 L2 L3 … per module); start, length (cut), top or bottom and row
 can be taken from the pins in one click. Vertical busbars span several rows and offer a tap per row. The check
 warns about wires whose conductor does not match the terminal, wires too thin for the MCB, devices sitting on
 the wrong busbar pin and busbars longer than the DIN rail. Busbars are always drawn; wires and terminals only
-in the advanced view (and then also in the PDF). The MCP tool `get_board` lists supply, busbars and wires.
+in the advanced view (and then also in the PDF). In the advanced view every DIN rail can be hidden and shown
+again (button left of the rail or the list in the device tab) to look at the wiring rail by rail; a selected wire
+is animated. The MCP tool `get_board` lists supply, busbars and wires.
 
 ### PTFIX configurator
 

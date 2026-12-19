@@ -9,7 +9,7 @@ def stats(cfg):
     total = sum(r["width"] for r in g["rows"])
     used = sum(r["used"] for r in g["rows"])
     return dict(total_te=round(total / TE, 1), used_te=round(used / TE, 1), free_te=round((total - used) / TE, 1),
-                rows=[dict(idx=r["idx"], used_te=round(r["used"] / TE, 2), total_te=round(r["width"] / TE, 2)) for r in g["rows"]])
+                rows=[dict(idx=r["idx"], no=r["no"], used_te=round(r["used"] / TE, 2), total_te=round(r["width"] / TE, 2)) for r in g["rows"]])
 
 
 def run_checks(cfg, lang="de"):
@@ -25,7 +25,7 @@ def run_checks(cfg, lang="de"):
     # --- Maßhaltigkeit (immer aktiv)
     for r in g["rows"]:
         if r["used"] > r["width"] + 0.01:
-            n, u, w, te = r["idx"] + 1, r["used"], r["width"], r["width"] / TE
+            n, u, w, te = r["no"], r["used"], r["width"], r["width"] / TE
             add(f"overflow:{r['idx']}", "error",
                 f"Reihe {n} ist überbelegt: {u:.1f} mm belegt, {w:.1f} mm ({te:g} TE) verfügbar.",
                 f"Row {n} is overfilled: {u:.1f} mm used, {w:.1f} mm ({te:g} modules) available.",
@@ -66,6 +66,14 @@ def run_checks(cfg, lang="de"):
                 f"{tn} has no foot for the NS 35 DIN rail: add a PTFIX-NS35 or -NS35A rail adapter (PTFIX configurator).", ids=(it["id"],))
     # --- Einspeisung (immer aktiv, wenn angegeben)
     feed = cfg.get("feed") or {}
+    has_meter = any(i["dev"].get("category") == "meter" for i in items)
+    if feed.get("phases") and feed.get("kind") == "pre_meter" and not has_meter:
+        add("feed-nometer", "info", "Die Zuleitung kommt vom Hausanschluss (vor dem Zähler), im Schrank ist aber kein Zähler eingesetzt.",
+            "The supply comes from the service connection (before the meter), but there is no meter in this board.", "Einspeisung" if not en else "Supply")
+    if feed.get("phases") and feed.get("kind") == "pre_meter" and has_meter and cfg.get("view", {}).get("connections"):
+        if not any(str(w.get("a", "")).startswith("f:") or str(w.get("b", "")).startswith("f:") for w in cfg.get("wires") or []):
+            add("feed-unwired", "info", "Die Zuleitung vor dem Zähler ist noch mit keinem Anschluss verbunden (Verbindungsansicht).",
+                "The supply before the meter is not connected to any terminal yet (connections view).", "Einspeisung" if not en else "Supply")
     if str(feed.get("phases") or "") == "1":
         multi = [i["id"] for i in items if i["dev"].get("category") in ("ls", "rcd", "rcbo", "afdd", "switch", "spd")
                  and (i["dev"].get("poles") or 1) >= 3]

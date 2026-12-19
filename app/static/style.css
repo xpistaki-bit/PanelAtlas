@@ -219,3 +219,11 @@ table.toks td small{color:var(--mute)}
 table.bom{width:100%;border-collapse:collapse;font-size:12.5px}
 table.bom th,table.bom td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line,#e3e3dc);vertical-align:top}
 table.bom td:first-child,table.bom th:first-child{text-align:right;width:3em}
+#toast.act{pointer-events:auto}
+#toast button{margin-left:10px;background:#fff;color:var(--bar);border:0;padding:3px 10px;border-radius:4px;font-weight:600}
+.canvas .wire .flow{opacity:0;pointer-events:none}
+.canvas .wire.sel .flow{opacity:.95;animation:wflow 1.6s linear infinite}
+@keyframes wflow{to{stroke-dashoffset:-8.8}}
+@media (prefers-reduced-motion:reduce){.canvas .wire.sel .flow{animation-duration:6s}}
+.canvas .rowvis{cursor:pointer}.canvas .rowvis:hover rect{stroke:#ff6a00;stroke-width:.6}
+.rowsvis{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.rowsvis .chk{margin:0;font-size:12.5px}

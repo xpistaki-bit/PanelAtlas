@@ -357,7 +357,7 @@ def _apply(cfg, it, f):
 
 
 def _result(cfg, lang, **extra):
-    over = [dict(row=s["idx"] + 1, used_te=s["used_te"], total_te=s["total_te"]) for s in stats(cfg)["rows"] if s["used_te"] > s["total_te"] + 0.01]
+    over = [dict(row=s["no"], used_te=s["used_te"], total_te=s["total_te"]) for s in stats(cfg)["rows"] if s["used_te"] > s["total_te"] + 0.01]
     out = dict(ok=True, **extra)
     if over:
         out["warning"] = ("Row overfilled – the devices do not fit on the DIN rail: " if lang == "en" else
@@ -695,8 +695,8 @@ def t_get_board(tok, args):
     circuits = [x for x in rows_table(cfg, lang)]
     rows = []
     for s in st["rows"]:
-        rows.append(dict(row=s["idx"] + 1, used_te=s["used_te"], total_te=s["total_te"], free_te=round(s["total_te"] - s["used_te"], 2),
-                         devices=[{k: v for k, v in _circuit(x, lang).items() if k != "row"} for x in circuits if x["reihe"] == s["idx"] + 1]))
+        rows.append(dict(row=s["no"], used_te=s["used_te"], total_te=s["total_te"], free_te=round(s["total_te"] - s["used_te"], 2),
+                         devices=[{k: v for k, v in _circuit(x, lang).items() if k != "row"} for x in circuits if x["reihe"] == s["no"]]))
     return _clean(dict(id=r["id"], name=r["name"], profile=r["pname"], location=cfg.get("location"), updated=r["updated"],
                        enclosure=_enclosure(cfg.get("enclosure") or {}), used_te=st["used_te"], free_te=st["free_te"], total_te=st["total_te"],
                        rows=rows, supply=cfg.get("feed") or None, busbars=_busbars(cfg) or None, wires=_wires(cfg) or None,
