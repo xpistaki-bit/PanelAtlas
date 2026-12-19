@@ -84,12 +84,14 @@ def _bus_geom(cfg, g, b):
     """Geometrie einer Phasenschiene oder None, wenn ihre Reihe fehlt."""
     rows = g["rows"]
     r = b.get("row", 0)
-    if not 0 <= r < len(rows):
+    row = g["by_idx"].get(r)
+    if not row:
         return None
-    row = rows[r]
     d = b.get("dev") or {}
     toks = tokens(d.get("pole_layout"))
     if d.get("orientation") == "vertical":
+        if row["r"] is None:
+            return None
         span = max(1, int(d.get("rows_span") or 2))
         last = min(r + span - 1, row["field"] * g["n_rows"] + g["n_rows"] - 1)
         covered = list(range(r, last + 1))
@@ -174,7 +176,7 @@ def bus_pins(cfg, g=None):
         bg = _bus_geom(cfg, g, b)
         if not bg or bg["kind"] != "h":
             continue
-        row = g["rows"][bg["row"]]
+        row = g["by_idx"][bg["row"]]
         n = int(round(bg["length"]))
         for j in range(n):
             xm = bg["x0"] + (j + 0.5) * TE
@@ -229,19 +231,20 @@ def _route(a, b, k, g):
     if same:
         return [(ax, ay), (ax, ca), (bx, ca), (bx, by)]
     # über eine Gasse am linken Rand des Felds
-    row = g["rows"][a[4] if a[4] is not None else (b[4] if b[4] is not None else 0)]
+    row = g["by_idx"].get(a[4] if a[4] is not None else (b[4] if b[4] is not None else 0)) or g["rows"][0]
     lane = row["field"] * g["field_w"] + 7 + 2 + (k % 8) * 1.2
     if a[3] in ("feed", "pen") and b[3] in ("feed", "pen"):
         return [(ax, ay), (ax, ca), (bx, ca), (bx, by)]
     return [(ax, ay), (ax, ca), (lane, ca), (lane, cb), (bx, cb), (bx, by)]
 
 
-def svg(cfg, g, advanced):
-    """Phasenschienen (immer) und – in der erweiterten Ansicht – Kabel und Anschlusspunkte."""
+def svg(cfg, g, advanced, hidden=()):
+    """Phasenschienen (immer) und – in der erweiterten Ansicht – Kabel und Anschlusspunkte.
+    hidden: ausgeblendete Reihen (ihre Geräte, Schienen und Kabel werden nicht gezeichnet)."""
     s = []
     for b in cfg.get("busbars") or []:
         bg = _bus_geom(cfg, g, b)
-        if not bg:
+        if not bg or (bg["kind"] == "h" and bg["row"] in hidden) or (bg["kind"] == "v" and set(bg["rows"]) <= set(hidden)):
             continue
         d = b["dev"]
         s.append(f'<g class="busbar" data-bus="{esc(b["id"])}">')
@@ -271,7 +274,7 @@ def svg(cfg, g, advanced):
         s.append("</g>")
     if not advanced:
         return "".join(s)
-    terms = terminals(cfg, g)
+    terms = {k: v for k, v in terminals(cfg, g).items() if v[4] not in hidden}
     for k, w in enumerate(cfg.get("wires") or []):
         a, b = terms.get(w.get("a")), terms.get(w.get("b"))
         if not a or not b:
@@ -286,6 +289,7 @@ def svg(cfg, g, advanced):
                      f'<path d="{d}" fill="none" stroke="#e8d21d" stroke-width="{sw:.2f}" stroke-dasharray="1.5 1.5" stroke-linejoin="round"/>')
         else:
             s.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{sw:.2f}" stroke-linejoin="round" stroke-opacity="0.9"/>')
+        s.append(f'<path class="flow" d="{d}" fill="none" stroke="#fff" stroke-width="{sw*0.55:.2f}" stroke-dasharray="1.2 3.2" stroke-linecap="round"/>')
         s.append("</g>")
     s.append('<g class="terms">')
     for tid, (x, y, nm, kind, _) in terms.items():
@@ -367,7 +371,7 @@ def checks(cfg, add, en):
     for b in cfg.get("busbars") or []:
         bg = _bus_geom(cfg, g, b)
         if bg and bg["kind"] == "h":
-            row = g["rows"][bg["row"]]
+            row = g["by_idx"][bg["row"]]
             if bg["x1"] > row["x0"] + row["width"] + 0.5:
                 add(f'bus:long:{b["id"]}', "warn",
                     f"Phasenschiene {b['dev'].get('article')} in Reihe {bg['row']+1} ragt über das Ende der Hutschiene hinaus (bitte kürzen).",

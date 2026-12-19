@@ -75,7 +75,7 @@ def rows_table(cfg, lang="de"):
             it, d = o["item"], o["item"]["dev"]
             rcd = by_id.get(it.get("rcd_id") or "")
             out.append(dict(
-                id=it.get("id", ""), reihe=r["idx"] + 1, pos=o["pos"], tag=it.get("tag", ""), function=it.get("function", ""), room=it.get("room", ""),
+                id=it.get("id", ""), reihe=r["no"], pos=o["pos"], tag=it.get("tag", ""), function=it.get("function", ""), room=it.get("room", ""),
                 manufacturer=d.get("manufacturer", ""), article=d.get("article", ""), name=d.get("name", ""),
                 category=labels.get(d.get("category"), d.get("category", "")), poles=d.get("poles") or "",
                 current=d.get("current_a") or "", char=d.get("characteristic") or "", rcd_ma=d.get("rcd_ma") or "",
@@ -180,7 +180,8 @@ def to_pdf(cfg, name, profile_name, media_dir, lang="de", parts=("overview", "de
     g = layout(cfg)
     details = []
     for f in range(g["fields"] if "detail" in parts else 0):
-        frows = [r for r in g["rows"] if r["field"] == f]
+        frows = [r for r in g["rows"] if r["field"] == f and r["r"] is not None]
+        groups = []
         i = 0
         while i < len(frows):
             end = min(len(frows), i + 3)
@@ -192,13 +193,18 @@ def to_pdf(cfg, name, profile_name, media_dir, lang="de", parts=("overview", "de
                     while end < len(frows) and frows[end]["blocked_by"] is not None:
                         end += 1
             part, i = frows[i:end], end
+            groups.append((part, (f * g["field_w"], part[0]["cy"] - 47, g["field_w"], g["pitch"] * len(part) + 3)))
+        # Hutschienen oben/unten an Stelle der PE/N-Blöcke
+        for r in g["rows"]:
+            if r["field"] == f and r["r"] is None:
+                groups.insert(0 if r["extra"] == "top" else len(groups), ([r], (f * g["field_w"], r["band"][0], g["field_w"], r["band"][1] - r["band"][0])))
+        for part, crop in groups:
             if not any(r["items"] for r in part):
                 continue
-            crop = (f * g["field_w"], part[0]["cy"] - 47, g["field_w"], g["pitch"] * len(part) + 3)
             sc = min(186 / crop[2], 256 / crop[3], 1.0)
             d = render_svg(cfg, media_dir, embed=True, standalone=False, crop=crop)
             d = d.replace("<svg ", f'<svg x="{12+(186-crop[2]*sc)/2:.2f}" y="27" width="{crop[2]*sc:.2f}" height="{crop[3]*sc:.2f}" ', 1)
-            lab = (tr("detail", lang).format(a=part[0]["idx"] + 1, b=part[-1]["idx"] + 1)
+            lab = (tr("detail", lang).format(a=part[0]["no"], b=part[-1]["no"])
                    + (tr("field", lang).format(f=f + 1) if g["fields"] > 1 else "") + tr("scale", lang).format(s=1 / sc))
             details.append((d, lab))
     first = 1 if "overview" in parts or not (details or chunks) else 0
@@ -370,11 +376,11 @@ def label_pages(cfg, name, raw_opts=None, lang="de"):
         part, used, n = [], 0.0, 0
         for it, w in cells:
             if part and used + w > pw - 2 * mx - 10:
-                strips.append((r["idx"] + 1, n, part))
+                strips.append((r["no"], n, part))
                 part, used, n = [], 0.0, n + 1
             part.append((it, w))
             used += w
-        strips.append((r["idx"] + 1, n, part))
+        strips.append((r["no"], n, part))
     pages, body, y = [], [], top
     for row, n, part in strips:
         if y + o["height"] > ph - bottom and body:

@@ -22,9 +22,10 @@ const q = url => url + (url.includes('?') ? '&' : '?') + 'lang=' + LANG;
 const app = $('#app');
 let catalogCache = null;
 
-function toast(msg, err) {
-  const el = $('#toast'); el.textContent = msg; el.className = 'on' + (err ? ' err' : '');
-  clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', err ? 5000 : 2200);
+function toast(msg, err, undo) {
+  const el = $('#toast'); el.textContent = msg; el.className = 'on' + (err ? ' err' : '') + (undo ? ' act' : '');
+  if (undo) { const b = document.createElement('button'); b.textContent = t('Rückgängig'); b.onclick = () => { el.className = ''; undo(); }; el.append(' ', b); }
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', err ? 5000 : undo ? 8000 : 2200);
 }
 async function api(method, url, body, raw) {
   const opt = { method, headers: { 'X-Lang': LANG } };
@@ -234,7 +235,7 @@ async function viewEditor(cid) {
    <section class="stage"><div class="tools"><input class="name" id="cname" value="${h(c.name)}" aria-label="${t('Name der Konfiguration')}">
       <span class="save" id="save">${t('gespeichert')}</span><span class="overwarn" id="overwarn" hidden title="${t('Mehr Geräte als Platz auf der Hutschiene')}"></span><span class="grow"></span>
       <button class="sm" id="zo" title="${t('Verkleinern')}">−</button><button class="sm" id="zf">${t('Einpassen')}</button><button class="sm" id="zi" title="${t('Vergrößern')}">+</button>
-      <button class="sm ${c.data.view?.connections ? 'pri' : ''}" id="bconn" title="${t('Erweiterte Ansicht: Anschlüsse, Kabel und Phasenschienen')}">${t('Verbindungen')}</button><button class="sm" id="bpdf">${t('Drucken / PDF')}</button><button class="sm" id="blabel">${t('Etiketten')}</button><button class="sm" id="bptfix" title="${t('Phoenix PTFIX-Verteilerblöcke zusammenstellen')}">${t('PTFIX')}</button><button class="sm" id="bbom">${t('Stückliste')}</button>
+      <button class="sm ${c.data.view?.connections ? 'pri' : ''}" id="bconn" title="${t('Erweiterte Ansicht: Anschlüsse, Kabel und Phasenschienen')}">${t('Verbindungen')}</button><button class="sm" id="bpdf">${t('Drucken / PDF')}</button><button class="sm" id="blabel">${t('Etiketten')}</button><button class="sm" id="bfeed" title="${t('Zuleitung vor oder nach dem Zähler')}">${t('Zuleitung')}</button><button class="sm" id="bptfix" title="${t('Phoenix PTFIX-Verteilerblöcke zusammenstellen')}">${t('PTFIX')}</button><button class="sm" id="bbom">${t('Stückliste')}</button>
       <a class="btn sm" href="${q(`/api/configs/${cid}/csv`)}">CSV</a><a class="btn sm" href="${q(`/api/configs/${cid}/csv?light=1`)}" title="${t('Nur Reihe, Position, Funktion, Raum')}">CSV light</a></div>
      <div class="canvas" id="canvas"></div></section>
    <aside class="pane right"><div class="tabs"><button data-tab="dev">${t('Gerät')}</button><button data-tab="chk">${t('Prüfung')}</button><button data-tab="enc">${t('Schrank')}</button></div><div class="body" id="insp"></div></aside></div>`;
@@ -247,7 +248,7 @@ async function viewEditor(cid) {
   $('#zo').onclick = () => { ed.zoom /= 1.25; applyZoom(); };
   $('#zf').onclick = () => { ed.zoom = null; applyZoom(); };
   $('#blabel').onclick = labelDialog; $('#bpdf').onclick = pdfDialog;
-  $('#bptfix').onclick = () => ptfixDialog(); $('#bbom').onclick = bomDialog;
+  $('#bptfix').onclick = () => ptfixDialog(); $('#bfeed').onclick = feedDialog; $('#bbom').onclick = bomDialog;
   $('#bconn').onclick = () => {
     const on = !ed.cfg.view?.connections; ed.cfg.view = { ...(ed.cfg.view || {}), connections: on }; ed.wireFrom = null;
     $('#bconn').classList.toggle('pri', on); save(); drawInspector();
@@ -273,6 +274,10 @@ function drawPalette() {
   $$('#pal li[data-id]').forEach(li => li.onclick = () => { const d = ed.devs.find(x => x.id == li.dataset.id); d.category === 'busbar' ? addBusbar(d) : addDevice(d); });
 }
 const rowCount = () => ed.cfg.enclosure.rows * (ed.cfg.enclosure.fields || 1);
+const RAILS = { top: 100, bottom: 200 };
+const railRows = () => { const e = ed.cfg.enclosure, n = e.fields || 1; return (e.pen_rails || []).filter(p => RAILS[p]).flatMap(p => Array.from({ length: n }, (_, f) => RAILS[p] + f)); };
+const rowIds = () => [...(ed.cfg.enclosure.pen_rails || []).includes('top') ? railRows().filter(r => r < 200) : [], ...Array.from({ length: rowCount() }, (_, r) => r), ...railRows().filter(r => r >= 200)];
+const rowName = r => r < 100 ? t('Reihe {n}', { n: r + 1 }) : (r < 200 ? t('Hutschiene oben') : t('Hutschiene unten')) + ((ed.cfg.enclosure.fields || 1) > 1 ? ' ' + t('Feld {f}', { f: r % 100 + 1 }) : '');
 const rowWidth = () => (ed.cfg.enclosure.te_per_row || 12) * TE;
 const rowUsed = r => ed.cfg.items.filter(i => i.row === r).reduce((s, i) => s + i.dev.width_mm, 0);
 function nextTag(cat) {
@@ -290,6 +295,73 @@ function addDevice(d) {
   if (d.category === 'ls') { const rc = [...ed.cfg.items].reverse().find(i => i.row === row && i.dev.category === 'rcd'); if (rc) it.rcd_id = rc.id; autoPhase(it); }
   ed.cfg.items.push(it); ed.selPen = null; ed.sel = it.id; ed.tab = 'dev';
   roomCheck(before);
+}
+/* ---------------------------------------------------------------- Zuleitung */
+const FEED_KINDS = [['pre_meter', 'vor dem Zähler (vom Hausanschluss)'], ['post_meter', 'nach dem Zähler (Zuleitung zur Unterverteilung)'], ['', 'Einspeisung ohne nähere Angabe']];
+function feedSummary(f) {
+  const cores = (f.phases === '3' ? ['L1', 'L2', 'L3'] : ['L']).concat(f.system === 'TN-C' ? ['PEN'] : ['N', 'PE']);
+  return [f.label || t((FEED_KINDS.find(k => k[0] === (f.kind || '')) || FEED_KINDS[2])[1]), (f.phases === '3' ? '3~ ' : '1~ ') + cores.join('/'), f.system || 'TN-S', f.cable, f.mm2 ? num(f.mm2) + ' mm²' : '', f.fuse_a ? f.fuse_a + ' A' : ''].filter(Boolean).join(' · ');
+}
+async function feedDialog() {
+  const f0 = ed.cfg.feed || {}, has = !!f0.phases;
+  const meter = ed.cfg.items.find(i => i.dev.category === 'meter');
+  const sel = (k, opts, cur) => `<select name="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(cur ?? '') === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  const body = `<label>${t('Art der Zuleitung')}</label>${sel('kind', FEED_KINDS.map(([v, l]) => [v, t(l)]), has ? (f0.kind || '') : (meter ? 'pre_meter' : 'post_meter'))}
+    <div class="sub" id="fkhint" style="font-size:12px;margin-top:4px"></div>
+    <label>${t('Bezeichnung (optional)')}</label><input name="label" value="${h(f0.label || '')}" placeholder="${t('z. B. Zuleitung UV Keller')}">
+    <div class="two"><div><label>${t('Netz')}</label>${sel('phases', [['3', t('3-phasig (L1, L2, L3, N, PE)')], ['1', t('1-phasig (L, N, PE)')]], f0.phases || '3')}</div>
+    <div><label>${t('Netzform')}</label>${sel('system', ['TN-S', 'TN-C-S', 'TN-C', 'TT'].map(k => [k, k]), f0.system || 'TN-S')}</div>
+    <div><label>${t('Kabel')}</label><input name="cable" value="${h(f0.cable || '')}" placeholder="${t('z. B. NYM-J 5×10')}" list="cablelist2"></div>
+    <div><label>${t('Querschnitt mm²')}</label>${sel('mm2', ['', 1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95].map(k => [k, k ? num(k) : '–']), f0.mm2 || '')}</div>
+    <div><label id="fuselbl">${t('Vorsicherung A')}</label><input type="number" min="0" step="1" name="fuse_a" value="${f0.fuse_a || ''}" placeholder="${t('z. B. 50')}"></div>
+    <div><label>${t('Länge m (optional)')}</label><input type="number" min="0" step="1" name="length_m" value="${f0.length_m || ''}"></div>
+    <div><label>${t('Einführung')}</label>${sel('entry', [['top', t('oben')], ['bottom', t('unten')]], f0.entry || 'top')}</div>
+    <div><label>${t('Position')}</label>${sel('side', [['left', t('links')], ['middle', t('Mitte')], ['right', t('rechts')]], f0.side || 'left')}</div></div>
+    <datalist id="cablelist2">${['NYM-J 3×1,5', 'NYM-J 3×2,5', 'NYM-J 5×2,5', 'NYM-J 5×4', 'NYM-J 5×6', 'NYM-J 5×10', 'NYM-J 5×16', 'NYY-J 5×10', 'NYY-J 5×16', 'NYY-J 5×25', 'NYY-J 4×35', 'NAYY-J 4×50', 'NAYY-J 4×95'].map(x => `<option>${x}</option>`).join('')}</datalist>
+    ${meter ? `<label class="chk" id="fwirebox" style="margin-top:10px"><input type="checkbox" name="wire_meter" ${has ? '' : 'checked'}> ${t('Adern gleich an die Eingangsklemmen des Zählers {m} anschließen', { m: h(meter.tag || meter.dev.article) })}</label>` : ''}
+    ${has ? `<div style="margin-top:12px"><button type="button" class="sm danger" id="feeddel">${t('Zuleitung entfernen')}</button></div>` : ''}`;
+  const res = await dialog(has ? t('Zuleitung bearbeiten') : t('Zuleitung hinzufügen'), body, {
+    onOpen: (f, close) => {
+      const upd = () => {
+        const k = f.kind.value;
+        $('#fkhint', f).textContent = k === 'pre_meter' ? t('Ungezählte Leitung vom Hausanschlusskasten (HAK) zum Zähler; Vorsicherung = Hausanschlusssicherung.')
+          : k === 'post_meter' ? t('Gezählte Leitung vom Zählerplatz zu diesem Verteiler; Vorsicherung = Schutzorgan im Zählerschrank (z. B. SLS).') : '';
+        $('#fuselbl', f).textContent = k === 'pre_meter' ? t('Hausanschlusssicherung A') : t('Vorsicherung A');
+        if ($('#fwirebox', f)) $('#fwirebox', f).hidden = k !== 'pre_meter';
+      };
+      f.kind.onchange = upd; upd();
+      if ($('#feeddel', f)) $('#feeddel', f).onclick = () => close('del');
+    },
+    onOk: f => fd(f)
+  });
+  if (!res) return;
+  if (res === 'del') {
+    delete ed.cfg.feed;
+    ed.cfg.wires = (ed.cfg.wires || []).filter(w => !w.a.startsWith('f:') && !w.b.startsWith('f:'));
+    toast(t('Zuleitung entfernt')); save(); drawInspector(); return;
+  }
+  const f = { ...f0 };
+  for (const k of ['kind', 'label', 'phases', 'system', 'cable', 'entry', 'side']) { if (res[k]) f[k] = res[k].trim(); else delete f[k]; }
+  for (const k of ['mm2', 'fuse_a', 'length_m']) { const v = parseFloat(String(res[k] || '').replace(',', '.')); if (v > 0) f[k] = v; else delete f[k]; }
+  ed.cfg.feed = f;
+  // Adern, die es nach einer Änderung (1-/3-phasig, Netzform) nicht mehr gibt, verlieren ihre Kabel
+  const cores = new Set((f.phases === '3' ? ['L1', 'L2', 'L3'] : ['L']).concat(f.system === 'TN-C' ? ['PEN'] : ['N', 'PE']));
+  ed.cfg.wires = (ed.cfg.wires || []).filter(w => [w.a, w.b].every(x => !x.startsWith('f:') || cores.has(x.slice(2))));
+  if (res.wire_meter && f.kind === 'pre_meter' && meter) {
+    const n = meter.dev.poles || (f.phases === '3' ? 4 : 2);
+    const names = n >= 4 ? ['L1', 'L2', 'L3', 'N'] : n === 3 ? ['L1', 'L2', 'L3'] : [meter.phase && meter.phase !== 'L1-L3' ? meter.phase : 'L', 'N'];
+    let added = 0;
+    [...cores].filter(c => c !== 'PE').forEach(c => {
+      const k = names.findIndex(nm => nm === c || (c === 'L' && /^L/.test(nm)) || (c === 'PEN' && nm === 'N'));
+      if (k < 0) return;
+      const term = `d:${meter.id}:t${k + 1}`;
+      if (ed.cfg.wires.some(w => [w.a, w.b].includes(term))) return;
+      ed.cfg.wires.push({ id: rid(), a: 'f:' + c, b: term, cond: c === 'L' ? 'L' : c, mm2: f.mm2 || 10, note: '' }); added++;
+    });
+    if (added) { ed.cfg.view = { ...(ed.cfg.view || {}), connections: true }; $('#bconn')?.classList.add('pri'); }
+    toast(added ? t('{n} Adern an den Zähler angeschlossen', { n: added }) : t('Zuleitung gespeichert'));
+  } else toast(t('Zuleitung gespeichert'));
+  save(); drawInspector();
 }
 /* ---------------------------------------------------------------- PTFIX-Konfigurator */
 const PTX_HEX = { '': '#a3a8ad', blue: '#2f6fd0', brown: '#7a4a22', black: '#2a2a2a', red: '#c62828', yellow: '#f2c200', green: '#2e9e3f', white: '#f4f4f1', violet: '#7b3fa0', pink: '#d9a3a8', orange: '#f57c00' };
@@ -358,7 +430,7 @@ async function ptfixDialog(groupItems) {
   const body = `<div class="ptx"><div class="ptxl">
       <div class="two"><div><label>${t('Querschnitt')}</label><select id="pcs">${opt('2,5', '2,5 mm² (24 A)', st.cs)}${opt('1,5', '1,5 mm² (17,5 A)', st.cs)}</select></div>
       <div><label>${t('Montage auf NS 35')}</label><select id="pmount">${opt('NS35A', t('längs zur Hutschiene'), st.mount)}${opt('NS35', t('quer zur Hutschiene'), st.mount)}</select></div></div>
-      <div class="two"><div><label>${t('Reihe')}</label><select id="prow">${Array.from({ length: rowCount() }, (_, r) => opt(r, t('Reihe {n}', { n: r + 1 }), row0)).join('')}</select></div>
+      <div class="two"><div><label>${t('Reihe')}</label><select id="prow">${rowIds().map(r => opt(r, rowName(r), row0)).join('')}</select></div>
       <div><label>${t('Einspeisung von außen')}</label><select id="pext">${PTX_EXT.map(([v, l]) => opt(v, t(l), st.ext)).join('')}</select></div></div>
       <label class="chk" style="margin-top:8px"><input type="checkbox" id="pend" ${st.end ? 'checked' : ''}> ${t('Endhalter E/NS 35 N an beiden Seiten')}</label>
       <label style="margin-top:12px">${t('Blöcke (von links nach rechts)')}</label>
@@ -389,7 +461,7 @@ async function ptfixDialog(groupItems) {
         const others = ed.cfg.items.filter(i => i.row === row && !(groupItems || []).includes(i)).reduce((s, i) => s + i.dev.width_mm, 0);
         const free = rowWidth() - others;
         $('#pprev', f).innerHTML = ptxPreview(draft);
-        $('#pinfo', f).innerHTML = `${t('Breite auf der Hutschiene')}: <b>${num(Math.round(W * 10) / 10)} mm (${num(Math.round(W / TE * 10) / 10)} ${t('TE')})</b> · ${t('frei in Reihe {n}', { n: row + 1 })}: ${num(Math.round(free / TE * 10) / 10)} ${t('TE')}` + (W > free + 0.01 ? ` · <span class="badge warn">${t('passt nicht')}</span>` : '');
+        $('#pinfo', f).innerHTML = `${t('Breite auf der Hutschiene')}: <b>${num(Math.round(W * 10) / 10)} mm (${num(Math.round(W / TE * 10) / 10)} ${t('TE')})</b> · ${t('frei in {r}', { r: rowName(row) })}: ${num(Math.round(free / TE * 10) / 10)} ${t('TE')}` + (W > free + 0.01 ? ` · <span class="badge warn">${t('passt nicht')}</span>` : '');
         $('#pnote', f).textContent = two ? (st.mount === 'NS35A' ? t('Längs montierte Blöcke lassen sich über die Reduzierbrücke von einer PT 16 N oder PTPOWER 35 einspeisen.') : '')
           : t('PTFIX 1,5 gibt es nur als Grundblock: der Tragschienenadapter kommt mit auf die Stückliste (Zuordnung bitte prüfen).');
         const my = ++seq;
@@ -536,7 +608,7 @@ function connInspector(el) {
       const d = b.dev, vert = d.orientation === 'vertical', max = d.modules || 57;
       el.innerHTML = `<div class="info"><b class="mono">${h(d.article)}</b> · ${h(d.manufacturer)}<br>${h(d.name)}<br>${t('Pole')}: ${h(busToks(b).join(' '))}${d.current_a ? ' · ' + num(d.current_a) + ' A' : ''}
         ${d.verified === false ? `<br><span class="badge warn">${t('Maße ungeprüft')}</span> ` + h(d.note || '') : ''}</div>
-        <label>${vert ? t('Oberste Reihe') : t('Reihe')}</label><select id="brow">${Array.from({ length: rowCount() }, (_, r) => `<option value="${r}" ${b.row === r ? 'selected' : ''}>${t('Reihe {n}', { n: r + 1 })}</option>`).join('')}</select>
+        <label>${vert ? t('Oberste Reihe') : t('Reihe')}</label><select id="brow">${(vert ? Array.from({ length: rowCount() }, (_, r) => r) : rowIds()).map(r => `<option value="${r}" ${b.row === r ? 'selected' : ''}>${rowName(r)}</option>`).join('')}</select>
         ${vert ? `<label>${t('Seite')}</label><select id="bside">${[['left', t('links')], ['right', t('rechts')]].map(([k, l]) => `<option value="${k}" ${b.side === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`
           : `<div class="two"><div><label>${t('Beginn ab TE')}</label><input type="number" id="bstart" min="0" step="0.5" value="${b.start_te || 0}"></div>
              <div><label>${t('Länge TE (gekürzt)')}</label><input type="number" id="blen" min="1" max="${max}" step="1" value="${b.length_te || max}"></div></div>
@@ -557,24 +629,34 @@ function connInspector(el) {
   }
   return false;
 }
+const hiddenRows = () => ed.cfg.view?.hidden_rows || [];
+function toggleRow(r, show) {
+  const hs = new Set(hiddenRows());
+  if (show ?? hs.has(r)) hs.delete(r); else hs.add(r);
+  ed.cfg.view = { ...(ed.cfg.view || {}), hidden_rows: [...hs] };
+  if (ed.sel && hs.has(ed.cfg.items.find(i => i.id === ed.sel)?.row)) ed.sel = null;
+  save(); drawInspector();
+}
 function connList() {
-  const ws = ed.cfg.wires || [], bs = ed.cfg.busbars || [];
-  return `<h2>${t('Verbindungen')}</h2><div class="info">${t('Zwei Anschlusspunkte nacheinander anklicken zieht ein Kabel. Phasenschienen kommen aus der Liste links (Art „Phasenschienen“) und werden an das gewählte Gerät gesetzt. Ein Klick auf Kabel oder Schiene wählt sie aus; Entf löscht.')}</div>
-    ${bs.map(b => `<div class="connrow" data-bus="${h(b.id)}"><b>${h(b.dev.article)}</b> · ${t('Reihe {n}', { n: b.row + 1 })}</div>`).join('')}
+  const ws = ed.cfg.wires || [], bs = ed.cfg.busbars || [], hs = hiddenRows();
+  return `<h2>${t('Hutschienen anzeigen')}</h2><div class="rowsvis">${rowIds().map(r => `<label class="chk"><input type="checkbox" data-vis="${r}" ${hs.includes(r) ? '' : 'checked'}> ${h(rowName(r))} <span class="sub">(${ed.cfg.items.filter(i => i.row === r).length})</span></label>`).join('')}</div>
+    <div class="row" style="margin:4px 0 8px"><button class="sm" id="visall">${t('Alle zeigen')}</button><button class="sm" id="visnone">${t('Alle ausblenden')}</button></div>
+    <h2>${t('Verbindungen')}</h2><div class="info">${t('Zwei Anschlusspunkte nacheinander anklicken zieht ein Kabel. Phasenschienen kommen aus der Liste links (Art „Phasenschienen“) und werden an das gewählte Gerät gesetzt. Ein Klick auf Kabel oder Schiene wählt sie aus; Entf löscht.')}</div>
+    ${bs.map(b => `<div class="connrow" data-bus="${h(b.id)}"><b>${h(b.dev.article)}</b> · ${h(rowName(b.row))}</div>`).join('')}
     ${ws.map(w => `<div class="connrow" data-wire="${h(w.id)}"><span class="cond c-${h(w.cond || 'x')}">${h(w.cond || '–')}</span> ${h(termLabel(w.a))} → ${h(termLabel(w.b))}${w.mm2 ? ' · ' + num(w.mm2) + ' mm²' : ''}</div>`).join('') || (bs.length ? '' : `<p class="sub">${t('Noch keine Verbindungen.')}</p>`)}`;
 }
 /* Platzprüfung: vor einer Änderung roomSnapshot(), danach roomCheck(). Wird eine Reihe dadurch (weiter) überbelegt,
    fragt ein Dialog nach; „Abbrechen“ nimmt die Änderung zurück. Speichert und zeichnet in jedem Fall neu. */
-const usedAll = () => Array.from({ length: rowCount() }, (_, r) => rowUsed(r));
-const overRows = () => usedAll().map((u, r) => [u, r]).filter(([u]) => u > rowWidth() + 0.01).map(([, r]) => r);
+const usedAll = () => Object.fromEntries(rowIds().map(r => [r, rowUsed(r)]));
+const overRows = () => rowIds().filter(r => rowUsed(r) > rowWidth() + 0.01);
 function roomSnapshot(fresh) {
-  return { used: fresh ? [] : usedAll(), snap: JSON.stringify({ items: ed.cfg.items, enclosure: ed.cfg.enclosure }), sel: ed.sel };
+  return { used: fresh ? {} : usedAll(), snap: JSON.stringify({ items: ed.cfg.items, enclosure: ed.cfg.enclosure }), sel: ed.sel };
 }
 async function roomCheck(before) {
-  const bad = usedAll().map((u, r) => [u, r]).filter(([u, r]) => u > rowWidth() + 0.01 && u > (before.used[r] ?? 0) + 0.01).map(([, r]) => r);
+  const bad = rowIds().filter(r => rowUsed(r) > rowWidth() + 0.01 && rowUsed(r) > (before.used[r] ?? 0) + 0.01);
   if (bad.length) {
     const r1 = v => num(Math.round(v / TE * 10) / 10);
-    const lines = bad.map(r => `<li>${t('Reihe {n}: {u} von {w} TE belegt, {x} TE zu viel', { n: r + 1, u: r1(rowUsed(r)), w: r1(rowWidth()), x: r1(rowUsed(r) - rowWidth()) })}</li>`).join('');
+    const lines = bad.map(r => `<li>${t('{r}: {u} von {w} TE belegt, {x} TE zu viel', { r: rowName(r), u: r1(rowUsed(r)), w: r1(rowWidth()), x: r1(rowUsed(r) - rowWidth()) })}</li>`).join('');
     save(); // Überbelegung schon in der Ansicht zeigen, während der Dialog offen ist
     const keep = await dialog(t('Platz reicht nicht'), `<div class="warnbox"><b>⚠ ${t('Die Geräte passen nicht auf die Hutschiene.')}</b><ul>${lines}</ul>${t('Im Schrank ist dafür kein Platz. Behalte die Belegung nur, wenn du das bewusst so dokumentieren willst (z. B. Planung oder Bestand mit Mängeln).')}</div>`,
       { ok: t('Trotzdem behalten') });
@@ -589,7 +671,7 @@ function drawOverWarn() {
   const el = $('#overwarn'); if (!el) return;
   const bad = overRows();
   el.hidden = !bad.length;
-  el.textContent = bad.length ? '⚠ ' + (bad.length === 1 ? t('Reihe {n} überbelegt', { n: bad[0] + 1 }) : t('Reihen {n} überbelegt', { n: bad.map(r => r + 1).join(', ') })) : '';
+  el.textContent = bad.length ? '⚠ ' + bad.map(rowName).join(', ') + ' ' + t('überbelegt') : '';
 }
 let saveT = null, saveSeq = 0;
 function save(delay = 0) {
@@ -642,6 +724,8 @@ function wireCanvas() {
   cv.onpointerdown = ev => {
     const tm = ev.target.closest('.term');
     if (tm) { connectTerm(tm); return; }
+    const rv = ev.target.closest('.rowvis');
+    if (rv) { toggleRow(+rv.dataset.row); return; }
     const wi = ev.target.closest('.wire'), bu = ev.target.closest('.busbar');
     if (wi || bu) { ed.selWire = wi ? wi.dataset.wire : null; ed.selBus = bu && !wi ? bu.dataset.bus : null; ed.sel = null; ed.selRow = null; ed.selPen = null; ed.tab = 'dev'; markSel(); drawInspector(); return; }
     ed.selWire = null; ed.selBus = null;
@@ -690,8 +774,34 @@ function removeItem(id) {
   ed.sel = null; save(); drawInspector();
 }
 function removePen(pos) {
-  const e = ed.cfg.enclosure; e.pen_blocks = (e.pen_blocks || ['top', 'bottom']).filter(k => k !== pos);
+  const e = ed.cfg.enclosure, old = e.pen_blocks ? [...e.pen_blocks] : null;
+  e.pen_blocks = (e.pen_blocks || ['top', 'bottom']).filter(k => k !== pos);
   ed.selPen = null; save(); drawInspector();
+  toast(t('Klemmenblock entfernt – zurückholen im Reiter „Schrank“ unter „Klemmenblöcke und Hutschienen“.'), false, () => { if (old) e.pen_blocks = old; else delete e.pen_blocks; save(); drawInspector(); });
+}
+/* Was sitzt oben / in der Mitte / unten: PE/N-Klemmenblock, Hutschiene oder nichts */
+function penMode(pos) {
+  const e = ed.cfg.enclosure;
+  if ((e.pen_rails || []).includes(pos)) return 'rail';
+  return (e.pen_blocks || ['top', 'bottom']).includes(pos) ? 'pen' : '';
+}
+async function setPenMode(pos, mode) {
+  const e = ed.cfg.enclosure, ids = RAILS[pos] != null ? Array.from({ length: e.fields || 1 }, (_, f) => RAILS[pos] + f) : [];
+  const on = ed.cfg.items.filter(i => ids.includes(i.row));
+  if (mode !== 'rail' && on.length && penMode(pos) === 'rail') {
+    const ok = await dialog(t('Hutschiene entfernen'), `<div class="warnbox">${t('Auf der Hutschiene sitzen {n} Geräte. Sie werden mit der Schiene entfernt.', { n: on.length })}</div>`, { ok: t('Entfernen') });
+    if (!ok) { drawInspector(); return; }
+    on.forEach(i => removeItem(i.id));
+    ed.cfg.busbars = (ed.cfg.busbars || []).filter(b => !ids.includes(b.row));
+  }
+  const blocks = new Set(e.pen_blocks || ['top', 'bottom']), rails = new Set(e.pen_rails || []);
+  blocks.delete(pos); rails.delete(pos);
+  if (mode === 'pen') blocks.add(pos);
+  if (mode === 'rail') { rails.add(pos); blocks.add(pos); }
+  e.pen_blocks = ['top', 'middle', 'bottom'].filter(k => blocks.has(k) && !rails.has(k));
+  e.pen_rails = ['top', 'bottom'].filter(k => rails.has(k));
+  if (mode === 'rail') { ed.selRow = RAILS[pos]; ed.sel = null; toast(t('Hutschiene eingesetzt – ein Klick auf ein Gerät links setzt es dort ein.')); }
+  save(); drawInspector();
 }
 document.addEventListener('keydown', ev => {
   if (!location.hash.startsWith('#/c/') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || $('#dlg').open) return;
@@ -728,16 +838,20 @@ function drawInspector() {
     const it = cfg.items.find(i => i.id === ed.sel);
     if (!it && ed.selPen) {
       const nm = { top: t('oben'), middle: t('Mitte'), bottom: t('unten') }[ed.selPen];
-      el.innerHTML = `<div class="info"><b>${t('PE/N-Klemmenblock')} (${nm})</b><br>${t('Mit der Entf-Taste oder dem Knopf wird der Block aus diesem Schrank entfernt. Im Reiter „Schrank“ lässt er sich wieder einschalten.')}</div><button class="danger" id="pendel">${t('Entfernen')}</button>`;
+      el.innerHTML = `<div class="info"><b>${t('PE/N-Klemmenblock')} (${nm})</b><br>${t('Mit der Entf-Taste oder dem Knopf wird der Block aus diesem Schrank entfernt. Im Reiter „Schrank“ lässt er sich wieder einschalten.')}</div><div class="row"><button class="danger" id="pendel">${t('Entfernen')}</button>${ed.selPen !== 'middle' ? `<button id="penrail">${t('Durch Hutschiene ersetzen')}</button>` : ''}</div>`;
       $('#pendel').onclick = () => removePen(ed.selPen);
+      if ($('#penrail')) $('#penrail').onclick = () => { const p = ed.selPen; ed.selPen = null; setPenMode(p, 'rail'); };
       return;
     }
     if (!it) {
       el.innerHTML = ed.selRow != null
-        ? `<div class="info">${t('<b>Reihe {n}</b> ist als Ziel gewählt ({u} von {w} TE belegt). Ein Klick auf ein Gerät im Katalog links setzt es hier ein.', { n: ed.selRow + 1, u: num(Math.round(rowUsed(ed.selRow) / TE * 10) / 10), w: rowWidth() / TE })}</div>`
+        ? `<div class="info">${t('<b>{r}</b> ist als Ziel gewählt ({u} von {w} TE belegt). Ein Klick auf ein Gerät im Katalog links setzt es hier ein.', { r: h(rowName(ed.selRow)), u: num(Math.round(rowUsed(ed.selRow) / TE * 10) / 10), w: rowWidth() / TE })}</div>`
         : `<div class="info">${t('Klicke links auf ein Gerät, um es einzusetzen. Mit einem Klick auf eine Hutschiene legst du die Zielreihe fest. Geräte lassen sich mit der Maus verschieben, auch zwischen Reihen.')}</div>`;
       if (cfg.view?.connections) {
         el.innerHTML += connList();
+        $$('[data-vis]', el).forEach(c => c.onchange = () => toggleRow(+c.dataset.vis, c.checked));
+        $('#visall', el).onclick = () => { ed.cfg.view = { ...ed.cfg.view, hidden_rows: [] }; save(); drawInspector(); };
+        $('#visnone', el).onclick = () => { ed.cfg.view = { ...ed.cfg.view, hidden_rows: rowIds() }; ed.sel = null; save(); drawInspector(); };
         $$('.connrow', el).forEach(r => r.onclick = () => { ed.selWire = r.dataset.wire || null; ed.selBus = r.dataset.bus || null; markSel(); drawInspector(); });
       }
       return;
@@ -806,31 +920,19 @@ function drawInspector() {
       <label>${t('Notizen (erscheinen im Ausdruck)')}</label><textarea id="notes" rows="4">${h(cfg.notes || '')}</textarea>
       <label class="chk" style="margin-top:12px"><input type="checkbox" id="cover" ${cfg.view?.cover ? 'checked' : ''}> ${t('Abdeckung mit Beschriftungsfeld anzeigen')}</label>
       <label>${t('Schriftgröße der Beschriftung (Ansicht und PDF)')}</label><select id="lscale">${[[1, '100 %'], [1.3, '130 %'], [1.6, '160 %'], [2, '200 %']].map(([v, l]) => `<option value="${v}" ${(+cfg.view?.label_scale || 1.3) === v ? 'selected' : ''}>${l}${v === 1.3 ? ' (' + t('Standard') + ')' : ''}</option>`).join('')}</select>
-      <h2>${t('Einspeisung')}</h2>
-      <div class="two"><div><label>${t('Netz')}</label><select data-feed="phases">${[['', t('nicht angeben')], ['1', t('1-phasig (L, N, PE)')], ['3', t('3-phasig (L1, L2, L3, N, PE)')]].map(([k, l]) => `<option value="${k}" ${String(cfg.feed?.phases || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-      <div><label>${t('Netzform')}</label><select data-feed="system">${['TN-S', 'TN-C-S', 'TN-C', 'TT'].map(k => `<option ${(cfg.feed?.system || 'TN-S') === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
-      <div><label>${t('Kabel')}</label><input data-feed="cable" value="${h(cfg.feed?.cable || '')}" placeholder="${t('z. B. NYM-J 5×10')}" list="cablelist"></div>
-      <div><label>${t('Querschnitt mm²')}</label><select data-feed="mm2">${['', 1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95].map(k => `<option value="${k}" ${String(cfg.feed?.mm2 || '') === String(k) ? 'selected' : ''}>${k ? num(k) : '–'}</option>`).join('')}</select></div>
-      <div><label>${t('Vorsicherung A')}</label><input type="number" min="0" step="1" data-feed="fuse_a" value="${cfg.feed?.fuse_a || ''}" placeholder="${t('z. B. 50')}"></div>
-      <div><label>${t('Einführung')}</label><select data-feed="entry">${[['top', t('oben')], ['bottom', t('unten')]].map(([k, l]) => `<option value="${k}" ${(cfg.feed?.entry || 'top') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-      <div><label>${t('Position')}</label><select data-feed="side">${[['left', t('links')], ['middle', t('Mitte')], ['right', t('rechts')]].map(([k, l]) => `<option value="${k}" ${(cfg.feed?.side || 'left') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
-      <datalist id="cablelist">${['NYM-J 3×1,5', 'NYM-J 3×2,5', 'NYM-J 5×2,5', 'NYM-J 5×4', 'NYM-J 5×6', 'NYM-J 5×10', 'NYM-J 5×16', 'NYY-J 5×10', 'NYY-J 5×16', 'NYY-J 5×25', 'NYY-J 4×35'].map(x => `<option>${x}</option>`).join('')}</datalist>
-      <label>${t('PE/N-Klemmenblöcke im Schrank')}</label><div class="row">${[['top', t('oben')], ['middle', t('Mitte')], ['bottom', t('unten')]].map(([k, l]) => `<label class="chk" style="margin:0"><input type="checkbox" data-pen="${k}" ${(e.pen_blocks || ['top', 'bottom']).includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</div>
+      <h2>${t('Zuleitung')}</h2>
+      ${cfg.feed?.phases ? `<div class="info">${h(feedSummary(cfg.feed))}</div><div class="row"><button class="sm" id="feedbtn">${t('Zuleitung bearbeiten')}</button></div>`
+        : `<div class="info">${t('Noch keine Zuleitung angegeben.')}</div><button class="sm" id="feedbtn">+ ${t('Zuleitung hinzufügen')}</button>`}
+      <h2>${t('Klemmenblöcke und Hutschienen')}</h2>
+      <div class="two">${[['top', t('oben')], ['middle', t('Mitte (seitlich)')], ['bottom', t('unten')]].map(([k, l]) => `<div><label>${l}</label><select data-penmode="${k}">${[['pen', t('PE/N-Klemmenblock')], ...(k === 'middle' ? [] : [['rail', t('Hutschiene (z. B. für PTFIX)')]]), ['', t('nichts')]].map(([v, lb]) => `<option value="${v}" ${penMode(k) === v ? 'selected' : ''}>${lb}</option>`).join('')}</select></div>`).join('')}</div>
       <h2>${t('Als Datei')}</h2><div class="row"><a class="btn sm" href="/api/configs/${ed.id}/svg" target="_blank">${t('SVG-Bild')}</a><a class="btn sm" href="/api/configs/${ed.id}/json">JSON</a>
         <a class="btn sm" href="${q(`/api/configs/${ed.id}/pdf?download=1`)}">${t('PDF speichern')}</a></div>`;
     $('#loc').oninput = ev => { cfg.location = ev.target.value; save(400); };
     $('#notes').oninput = ev => { cfg.notes = ev.target.value; save(400); };
     $('#cover').onchange = ev => { cfg.view = { ...(cfg.view || {}), cover: ev.target.checked }; save(); };
     $('#lscale').onchange = ev => { cfg.view = { ...(cfg.view || {}), label_scale: +ev.target.value }; save(); };
-    $$('[data-feed]', el).forEach(i => {
-      const set = () => {
-        const f = { ...(cfg.feed || {}) }, k = i.dataset.feed, v = i.value.trim();
-        if (k === 'mm2' || k === 'fuse_a') { if (v) f[k] = parseFloat(v.replace(',', '.')); else delete f[k]; } else f[k] = v;
-        cfg.feed = f; save(i.tagName === 'SELECT' ? 0 : 400);
-      };
-      if (i.tagName === 'SELECT') i.onchange = set; else i.oninput = set;
-    });
-    $$('[data-pen]', el).forEach(c => c.onchange = () => { e.pen_blocks = $$('[data-pen]', el).filter(x => x.checked).map(x => x.dataset.pen); save(); });
+    $('#feedbtn').onclick = feedDialog;
+    $$('[data-penmode]', el).forEach(c => c.onchange = () => setPenMode(c.dataset.penmode, c.value));
     $('#xfer').onclick = transferDialog;
     $('#chg').onclick = async () => {
       const encs = (await catalog()).filter(x => x.kind === 'enclosure');

@@ -12,6 +12,7 @@ CAT_LABEL = {"ls": "LS-Schalter", "rcd": "FI-Schalter", "rcbo": "FI/LS", "afdd":
 MODULAR = {"ls", "rcd", "rcbo", "afdd", "spd", "switch", "relay", "other", "blank"}
 HL_COL = {"gr": "#8f9499", "": "#8f9499", "bl": "#2f6fd0", "blue": "#2f6fd0", "pe": "#3f9b3f", "br": "#7a4a22", "brown": "#7a4a22", "sw": "#2a2a2a", "black": "#2a2a2a"}
 PEN_DEFAULT = ("top", "bottom")
+FEED_LABEL = {"pre_meter": "Zuleitung vom Hausanschluss (vor dem Zähler)", "post_meter": "Zuleitung vom Zählerplatz (nach dem Zähler)"}
 # Klemmen- und Verteilerblockfarben (Schlüssel = color im Katalog)
 TERM_COL = {"": "#a3a8ad", "blue": "#2f6fd0", "brown": "#7a4a22", "black": "#2a2a2a", "red": "#c62828", "yellow": "#f2c200",
             "green": "#2e9e3f", "white": "#f4f4f1", "violet": "#7b3fa0", "pink": "#d9a3a8", "orange": "#f57c00"}
@@ -89,8 +90,37 @@ def geometry(cfg):
     out = []
     for f in range(fields):
         for r in range(rows):
-            out.append(dict(idx=f * rows + r, field=f, r=r, x0=f * field_w + (field_w - row_w) / 2, cy=top + r * pitch, width=row_w))
-    return dict(W=W, H=H, pitch=pitch, rows=out, field_w=field_w, n_rows=rows, fields=fields)
+            out.append(dict(idx=f * rows + r, field=f, r=r, x0=f * field_w + (field_w - row_w) / 2, cy=top + r * pitch, width=row_w,
+                            no=f * rows + r + 1, band=(top + r * pitch - pitch / 2, top + r * pitch + pitch / 2)))
+    # Hutschienen an Stelle der PE/N-Klemmenblöcke (oben / unten): eigene Reihen mit festen Kennungen 100+Feld / 200+Feld
+    for pos in pen_rails(cfg):
+        for f in range(fields):
+            if pos == "top":
+                b0, b1 = 7.0, top - pitch / 2
+            else:
+                b0, b1 = top + (rows - 1) * pitch + pitch / 2, H - 7.0
+            if b1 - b0 < 20:
+                continue
+            nm = ("O" if pos == "top" else "U") + (str(f + 1) if fields > 1 else "")
+            out.append(dict(idx=rail_idx(pos, f), field=f, r=None, x0=f * field_w + (field_w - row_w) / 2, cy=(b0 + b1) / 2,
+                            width=row_w, no=nm, band=(b0, b1), extra=pos))
+    return dict(W=W, H=H, pitch=pitch, rows=out, field_w=field_w, n_rows=rows, fields=fields, by_idx={r["idx"]: r for r in out})
+
+
+def rail_idx(pos, field=0):
+    return (100 if pos == "top" else 200) + field
+
+
+def pen_rails(cfg):
+    """Positionen (top/bottom), an denen statt PE/N-Klemmenblock eine Hutschiene sitzt."""
+    v = (cfg.get("enclosure") or {}).get("pen_rails") or []
+    return [p for p in ("top", "bottom") if p in v]
+
+
+def hidden_rows(cfg):
+    """In der Verbindungsansicht ausgeblendete Reihen."""
+    v = cfg.get("view") or {}
+    return set(v.get("hidden_rows") or []) if v.get("connections") else set()
 
 
 def layout(cfg):
@@ -103,28 +133,26 @@ def layout(cfg):
     for row in g["rows"]:
         row["items"], row["used"], row["span"], row["blocked_by"] = [], 0.0, 0, None
     for it in cfg.get("items", []):
-        idx = it.get("row", 0)
-        if not 0 <= idx < len(g["rows"]):
-            idx = 0
-        row = g["rows"][idx]
+        row = g["by_idx"].get(it.get("row", 0)) or g["rows"][0]
         w = float(it["dev"].get("width_mm", TE))
         h = float(it["dev"].get("height_mm", 85))
         y = row["cy"] - h / 2
-        if it["dev"].get("category") == "meter" and h > pitch - 8:
+        if it["dev"].get("category") == "meter" and h > pitch - 8 and row["r"] is not None:
             y = row["cy"] - 40
             row["span"] = max(row["span"], int(-(-(y + h + 18 - (row["cy"] + pitch / 2)) // pitch)))
         row["items"].append(dict(item=it, x=row["x0"] + row["used"], w=w, h=h, y=y, cy=row["cy"], pos=len(row["items"]) + 1))
         row["used"] += w
     for row in g["rows"]:
         for k in range(1, row["span"] + 1):
-            if row["r"] + k < g["n_rows"]:
+            if row["r"] is not None and row["r"] + k < g["n_rows"]:
                 g["rows"][row["idx"] + k]["blocked_by"] = row["idx"]
     return g
 
 
 def pen_positions(cfg):
     v = cfg["enclosure"].get("pen_blocks")
-    return list(PEN_DEFAULT) if v is None else [p for p in v if p in ("top", "middle", "bottom")]
+    rails = pen_rails(cfg)
+    return [p for p in (PEN_DEFAULT if v is None else v) if p in ("top", "middle", "bottom") and p not in rails]
 
 
 def _fit(text, width, size):
@@ -502,6 +530,8 @@ def feed_svg(cfg, g):
         txt.append(f'{f["mm2"]:g} mm²'.replace(".", ","))
     if f.get("fuse_a"):
         txt.append(f'{f["fuse_a"]:g} A')
+    if f.get("length_m"):
+        txt.append(f'{f["length_m"]:g} m')
     anchor = {"left": "start", "middle": "middle", "right": "end"}.get(side, "start")
     tx = {"left": x0 + (len(cores) - 1) * step + 5, "middle": cx, "right": x0 - 5}.get(side, cx)
     if side == "middle":
@@ -509,7 +539,7 @@ def feed_svg(cfg, g):
         anchor = "start"
     ty = H + 8 if bottom else -6.5
     s.append(f'<text x="{tx:.2f}" y="{ty:.2f}" font-size="3.6" text-anchor="{anchor}" fill="#333">'
-             f'<tspan font-weight="700">{esc(f.get("label") or "Einspeisung")}</tspan> · {esc(" · ".join(txt))}</text></g>')
+             f'<tspan font-weight="700">{esc(f.get("label") or FEED_LABEL.get(f.get("kind") or "", "Einspeisung"))}</tspan> · {esc(" · ".join(txt))}</text></g>')
     return "".join(s)
 
 
@@ -596,24 +626,36 @@ def render_svg(cfg, media_dir, embed=False, standalone=True, crop=None):
         fx = f * g["field_w"]
         s.append(f'<line x1="{fx:.2f}" y1="6" x2="{fx:.2f}" y2="{H-6}" stroke="#b9b9b2" stroke-width="0.6"/>')
     pen_svg, pen_bottom = pen_blocks_svg(cfg, g)
+    conn = bool(cfg.get("view", {}).get("connections"))
+    hidden = hidden_rows(cfg)
     # 1. Durchgang: Reihen (Trefferfläche, Hutschiene, Beschriftung der Reihe)
     for row in g["rows"]:
         x0, cy, rw = row["x0"], row["cy"], row["width"]
         over = row["used"] > rw + 0.01
+        b0, b1 = row["band"]
         s.append(f'<g class="row" data-row="{row["idx"]}">')
-        s.append(f'<rect class="rowhit" data-row="{row["idx"]}" x="{row["field"]*g["field_w"]+7:.2f}" y="{cy-pitch/2+1:.2f}" width="{g["field_w"]-14:.2f}" height="{pitch-2:.2f}" fill="#000" fill-opacity="0"/>')
+        s.append(f'<rect class="rowhit" data-row="{row["idx"]}" x="{row["field"]*g["field_w"]+7:.2f}" y="{b0+1:.2f}" width="{g["field_w"]-14:.2f}" height="{b1-b0-2:.2f}" fill="#000" fill-opacity="0"/>')
         s.append(f'<rect x="{x0-6:.2f}" y="{cy-17.5:.2f}" width="{rw+12:.2f}" height="35" fill="#c9ccd0" stroke="#8b8f94" stroke-width="0.3"/>')
         s.append(f'<rect x="{x0-6:.2f}" y="{cy-12:.2f}" width="{rw+12:.2f}" height="24" fill="#b5b9be"/>')
         for t in range(int(rw / TE) + 1):
             tx = x0 + t * TE
             s.append(f'<line x1="{tx:.2f}" y1="{cy+17.5:.2f}" x2="{tx:.2f}" y2="{cy+(21 if t % 2 == 0 else 19.5):.2f}" stroke="#777" stroke-width="0.25"/>')
         col = "#c62828" if over else "#666"
-        s.append(f'<text x="{x0-8:.2f}" y="{cy-19.5:.2f}" font-size="4" fill="#666" text-anchor="end">R{row["idx"]+1}</text>')
+        s.append(f'<text x="{x0-8:.2f}" y="{cy-19.5:.2f}" font-size="4" fill="#666" text-anchor="end">{("R" + str(row["no"])) if row["r"] is not None else ("oben" if row["extra"] == "top" else "unten")}</text>')
+        if conn:
+            hid = row["idx"] in hidden
+            s.append(f'<g class="rowvis" data-row="{row["idx"]}"><title>{"Reihe einblenden" if hid else "Reihe ausblenden"}</title>'
+                     f'<rect x="{x0-17:.2f}" y="{cy-6:.2f}" width="10" height="12" rx="2" fill="{"#ff6a00" if hid else "#fff"}" stroke="#888" stroke-width="0.3"/>'
+                     f'<text x="{x0-12:.2f}" y="{cy+2.4:.2f}" font-size="7" text-anchor="middle" fill="{"#fff" if hid else "#555"}">{"+" if hid else "−"}</text></g>')
+            if hid:
+                s.append(f'<text x="{x0+rw/2:.2f}" y="{cy+1.5:.2f}" font-size="4.5" text-anchor="middle" fill="#555">ausgeblendet ({len(row["items"])})</text>')
         s.append(f'<text x="{x0+rw+8:.2f}" y="{cy-19.5:.2f}" font-size="3.4" fill="{col}" font-weight="{700 if over else 400}">{row["used"]/TE:.1f}/{rw/TE:g} TE</text>')
         s.append("</g>")
     s.append(pen_svg)
     # 2. Durchgang: Geräte, Abdeckung, Beschriftungsfelder (Zähler ragen über Folgereihen)
     for row in g["rows"]:
+        if row["idx"] in hidden:
+            continue
         x0, cy, rw = row["x0"], row["cy"], row["width"]
         over = row["used"] > rw + 0.01
         normal = [o for o in row["items"] if o["item"]["dev"].get("category") != "meter"]
@@ -625,7 +667,7 @@ def render_svg(cfg, media_dir, embed=False, standalone=True, crop=None):
             s.append(_device(o, media_dir, embed))
             s.append(_overlay(o))
             s.append("</g>")
-        if cover and has_mod and row["blocked_by"] is None and not row["span"]:
+        if cover and has_mod and row["blocked_by"] is None and not row["span"] and row["r"] is not None:
             ya, yb = cy - pitch / 2 + 1.5, cy + pitch / 2 - 1.5
             fx0, fx1 = row["field"] * g["field_w"] + 9, (row["field"] + 1) * g["field_w"] - 9
             s.append(f'<path fill-rule="evenodd" pointer-events="none" fill="#fbfbf8" stroke="#a9a9a2" stroke-width="0.35" d="M{fx0:.2f} {ya:.2f}H{fx1:.2f}V{yb:.2f}H{fx0:.2f}Z M{x0:.2f} {cy-CAP/2:.2f}V{cy+CAP/2:.2f}H{x0+rw:.2f}V{cy-CAP/2:.2f}Z"/>')
@@ -635,6 +677,8 @@ def render_svg(cfg, media_dir, embed=False, standalone=True, crop=None):
             sh = max(8.0, pitch - maxh - 3)
             if not normal or all(o["item"]["dev"].get("category") in ("terminal", "hlak") for o in normal):
                 sh = min(sh, 30)
+        if row["r"] is None:
+            sh = max(6.0, min(sh, row["band"][1] - y0 - 1))
         if pen_bottom is not None and row["r"] == g["n_rows"] - 1:
             sh = max(8.0, min(sh, pen_bottom - 1.5 - y0))
         for o in row["items"]:
@@ -648,7 +692,7 @@ def render_svg(cfg, media_dir, embed=False, standalone=True, crop=None):
         if over:
             s.append(f'<rect x="{x0+rw:.2f}" y="{cy-maxh/2-2:.2f}" width="{row["used"]-rw:.2f}" height="{maxh+4:.2f}" fill="#c62828" fill-opacity="0.25" stroke="#c62828" stroke-width="0.5" pointer-events="none"/>')
     from . import connect
-    s.append(connect.svg(cfg, g, bool(cfg.get("view", {}).get("connections"))))
+    s.append(connect.svg(cfg, g, conn, hidden))
     s.append(feed_svg(cfg, g))
     s.append("</svg>")
     return "".join(s)
