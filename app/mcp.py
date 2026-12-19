@@ -106,7 +106,9 @@ WRITE_TOOLS = [
                      "next free one is used (F…, Q…, K…, P…, X…). An MCB without rcd is assigned to the last RCD on that row, like in the editor. "
                      "Returns the new device id and a warning if the row is now overfilled.",
          inputSchema={"type": "object", "properties": dict({"board_id": ID("Board id"), "catalog_id": ID("Catalog id of the device (search_catalog)"),
-                                                            "row": ID("Row, from 1 (top)"), "position": ID("Position in the row, from 1 (left); default: append")},
+                                                            "row": ID("Row, from 1 (top)"), "position": ID("Position in the row, from 1 (left); default: append"),
+                                                            "color": {"type": "string", "description": "Only for catalog entries with colour variants (e.g. Phoenix PTFIX, WAGO): "
+                                                                      "colour code or name as listed in search_catalog (e.g. GY, BU, FE, blau)"}},
                                                            **FIELDS), "required": ["board_id", "catalog_id", "row"]},
          annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False}),
     dict(name="update_devices", title="Label devices",
@@ -141,7 +143,7 @@ CAT_PROPS = {
     "note": {"type": "string", "description": "Hint, e.g. source of the dimensions"},
     "verified": {"type": "boolean", "description": "Dimensions checked against the data sheet (default true); false shows the entry as unchecked"},
     "order_no": {"type": "string", "description": "Order number / EAN"},
-    "category": {"type": "string", "enum": ["ls", "rcd", "rcbo", "afdd", "spd", "switch", "relay", "meter", "terminal", "hlak", "blank", "other"],
+    "category": {"type": "string", "enum": ["ls", "rcd", "rcbo", "afdd", "spd", "switch", "relay", "meter", "terminal", "hlak", "blank", "other", "busbar", "accessory"],
                  "description": "Device only: ls=MCB, rcd=RCD, rcbo=RCBO, afdd=AFDD, spd=surge protection, switch, relay=switching device/smart home, meter, terminal, hlak=main terminal, blank, other"},
     "width_mm": {"type": "number", "description": "Width in mm (device: 17.5 per module; enclosure: outer width)"},
     "width_te": {"type": "number", "description": "Device only: width in modules (TE) instead of width_mm"},
@@ -150,7 +152,8 @@ CAT_PROPS = {
     "poles": {"type": "integer", "description": "Device only"}, "current_a": {"type": "number", "description": "Device only: rated current in A"},
     "characteristic": {"type": "string", "description": "Device only: B, C, D, K …"},
     "rcd_ma": {"type": "number", "description": "Device only: rated residual current in mA (RCD/RCBO)"}, "rcd_type": {"type": "string", "description": "Device only: A, F, B, AC …"},
-    "color": {"type": "string", "enum": ["", "blue", "pe", "brown", "black"], "description": "Terminal only: grey (empty), blue (N), pe (green-yellow), brown, black"},
+    "color": {"type": "string", "enum": ["", "blue", "pe", "brown", "black", "red", "yellow", "green", "white", "violet", "pink", "orange"],
+              "description": "Terminal only: grey (empty), blue (N), pe (green-yellow), brown, black, red, yellow, green, white, violet, pink, orange"},
     "look": LOOK,
     "rows": {"type": "integer", "description": "Enclosure only: number of DIN-rail rows"}, "fields": {"type": "integer", "description": "Enclosure only: fields side by side (default 1)"},
     "te_per_row": {"type": "integer", "description": "Enclosure only: modules per row and field"}, "row_pitch_mm": {"type": "number", "description": "Enclosure only: row spacing (default 125)"},
@@ -412,6 +415,15 @@ def t_add_device(tok, args):
         d = cat_row(e)
         for k in ("id", "kind", "custom"):
             d.pop(k, None)
+        if d.get("category") in ("busbar", "accessory"):
+            raise ToolError("Phasenschienen und Zubehör werden nicht auf die Hutschiene gesetzt")
+        want = str(args.get("color") or "").strip().lower()
+        if want:
+            v = next((v for v in d.get("variants") or [] if want in (str(v.get("code", "")).lower(), str(v.get("label", "")).lower(),
+                                                                        str(v.get("color", "")).lower(), str(v.get("article", "")).lower())), None)
+            if not v:
+                raise ToolError("Diese Farbe gibt es für den Katalogeintrag nicht")
+            d["color"], d["article"] = v["color"], v["article"]
         row = _row(cfg, args.get("row"))
         it = dict(id=uuid.uuid4().hex[:10], row=row, dev=d, tag=_next_tag(cfg, d.get("category")), function="", room="", phase="", rcd_id="", note="")
         _place(cfg, it, row, args.get("position"))
@@ -738,7 +750,9 @@ def t_search_catalog(tok, args):
         d = json.loads(r["data"])
         if (kind and r["kind"] != kind) or (cat and d.get("category") != cat):
             continue
-        hay = " ".join(str(x or "") for x in (r["manufacturer"], r["series"], r["article"], r["name"], d.get("order_no"))).lower()
+        var = d.get("variants") or []
+        hay = " ".join(str(x or "") for x in (r["manufacturer"], r["series"], r["article"], r["name"], d.get("order_no"),
+                                               *(v.get("article") for v in var))).lower()
         if q and not all(w in hay for w in q.split()):
             continue
         base = dict(id=r["id"], kind=r["kind"], manufacturer=r["manufacturer"], series=r["series"], article=r["article"], name=r["name"],
@@ -747,7 +761,8 @@ def t_search_catalog(tok, args):
             w = d.get("width_mm") or 0
             base.update(category=labels.get(d.get("category"), d.get("category")), width_te=round(w / TE, 2) if w else None, width_mm=w or None,
                         poles=d.get("poles"), current_a=d.get("current_a"), characteristic=d.get("characteristic"), rcd_ma=d.get("rcd_ma"),
-                        rcd_type=d.get("rcd_type"))
+                        rcd_type=d.get("rcd_type"),
+                        colors=[f'{v.get("code")} ({v.get("label")}): {v.get("article")}' for v in var] or None)
         else:
             base.update(rows=d.get("rows"), te_per_row=d.get("te_per_row"), width_mm=d.get("width_mm"), height_mm=d.get("height_mm"),
                         mount=d.get("mount"))

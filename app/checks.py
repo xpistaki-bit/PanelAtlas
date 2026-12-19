@@ -43,6 +43,30 @@ def run_checks(cfg, lang="de"):
                     f"Der Zähler in Reihe {r['idx']+1} ragt unten aus dem Schrank ({o['h']:g} mm hoch).",
                     f"The meter in row {r['idx']+1} extends beyond the bottom of the enclosure ({o['h']:g} mm high).",
                     "Dimensions" if en else "Maßhaltigkeit", [o["item"]["id"]])
+    # --- Einspeisung (immer aktiv, wenn angegeben)
+    feed = cfg.get("feed") or {}
+    if str(feed.get("phases") or "") == "1":
+        multi = [i["id"] for i in items if i["dev"].get("category") in ("ls", "rcd", "rcbo", "afdd", "switch", "spd")
+                 and (i["dev"].get("poles") or 1) >= 3]
+        if multi:
+            add("feed:1p3p", "warn",
+                "Die Einspeisung ist 1-phasig, im Schrank sind aber 3- oder 4-polige Geräte.",
+                "The supply is single-phase, but the board contains 3- or 4-pole devices.",
+                "Supply" if en else "Einspeisung", multi)
+        l23 = [i["id"] for i in items if i.get("phase") in ("L2", "L3", "L1-L3")]
+        if l23:
+            add("feed:1pphase", "warn",
+                "Die Einspeisung ist 1-phasig, einige Stromkreise sind aber L2 oder L3 zugeordnet.",
+                "The supply is single-phase, but some circuits are assigned to L2 or L3.",
+                "Supply" if en else "Einspeisung", l23)
+    if feed.get("mm2") and feed.get("fuse_a"):
+        # grobe Belastbarkeit Cu, Verlegeart C, 3 belastete Adern (DIN VDE 0298-4), nur als Plausibilitätswert
+        iz = {1.5: 17.5, 2.5: 24, 4: 32, 6: 41, 10: 57, 16: 76, 25: 101, 35: 125, 50: 151, 70: 192, 95: 232}.get(float(feed["mm2"]))
+        if iz and float(feed["fuse_a"]) > iz:
+            add("feed:iz", "warn",
+                f"Vorsicherung {feed['fuse_a']:g} A ist größer als die Strombelastbarkeit von etwa {iz:g} A für {feed['mm2']:g} mm² (Verlegeart C).",
+                f"Upstream fuse {feed['fuse_a']:g} A exceeds the current-carrying capacity of about {iz:g} A for {feed['mm2']:g} mm² (method C).",
+                "DIN VDE 0298-4")
     if not cfg.get("norm_checks", True):
         return _mark(out, cfg)
 

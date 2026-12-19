@@ -19,7 +19,8 @@ ALIASES = {"art": "kind", "typ": "kind", "hersteller": "manufacturer", "serie": 
            "reihenabstand_mm": "row_pitch_mm", "tiefe_mm": "depth_mm", "montage": "mount", "hinweis": "note", "bild_url": "image_url", "bild": "image_url"}
 KINDS = {"device": "device", "gerät": "device", "geraet": "device", "enclosure": "enclosure", "schrank": "enclosure", "": "device"}
 CATS = {"ls": "ls", "mcb": "ls", "rcd": "rcd", "fi": "rcd", "rccb": "rcd", "rcbo": "rcbo", "fi/ls": "rcbo", "afdd": "afdd", "spd": "spd", "switch": "switch",
-        "schalter": "switch", "terminal": "terminal", "klemme": "terminal", "hlak": "hlak", "relay": "relay", "blank": "blank", "other": "other", "": "other"}
+        "schalter": "switch", "terminal": "terminal", "klemme": "terminal", "hlak": "hlak", "relay": "relay", "blank": "blank", "other": "other", "": "other",
+        "busbar": "busbar", "phasenschiene": "busbar", "accessory": "accessory", "zubehör": "accessory", "zubehoer": "accessory"}
 NUM = ("width_mm", "height_mm", "poles", "current_a", "rcd_ma", "rows", "fields", "te_per_row", "row_pitch_mm", "depth_mm")
 
 

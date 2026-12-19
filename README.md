@@ -148,12 +148,35 @@ device. Module width (17.5 / 17.8 / 18 / 18.5 mm), height, font size, orientatio
 (designation, function, room, rated current, phase as a colour bar) are adjustable. Print at 100 %, not "fit
 to page"; the 100 mm bar on the sheet is there to check the scale.
 
+The template **Hager window labels** prints one small label per device for the label window of Hager MCBs and
+RCDs instead of a continuous strip. Hager states 15 × 5 mm for MCB labels (MZ176), which fits the designation
+(e.g. F12). On RCDs and other wider devices the label spans all modules. Hager does not publish the window
+size itself, so width per module and heights are adjustable; colours by function are kept.
+
+### Supply
+
+In the enclosure tab the supply can be described: single- or three-phase, earthing system (TN-S, TN-C-S, TN-C,
+TT), cable, cross-section, upstream fuse, and where the cable enters (top or bottom, left, middle or right). The
+cable is drawn with its cores in the enclosure view. The check warns when a single-phase supply feeds 3-pole
+devices or circuits on L2/L3, and when the upstream fuse is larger than the rough current-carrying capacity of
+the cross-section.
+
+### Bridges and colour variants
+
+Terminal blocks can be marked as bridged to their right neighbour (plug-in bridge, drawn in red). Catalog
+entries with colour variants (Phoenix PTFIX, WAGO TOPJOB S) get a colour selector in the device tab; the
+article number follows the colour.
+
 ## Catalog
 
 The starter catalog contains small distribution boards from ABB (ComfortLine Compact CA/CU, UK600), Hager
 (volta, univers) and Schneider (Resi9 KV); modular devices from Hager, ABB and Schneider; surge arresters from
-DEHN and Hager; Phoenix Contact terminal blocks; main-line branch terminals from Hager and f-tronic; and
-meters. It also contains DIN-rail power supplies and smart-home devices: Mean Well HDR-15-5 (5 V, 2.4 A),
+DEHN and Hager; Phoenix Contact terminal blocks (PT, PT 2,5-TWIN/QUATTRO, PTI, UT) and the complete PTFIX
+distribution block range (1.5 mm², 2.5 mm² and 2.5 mm² with 6 mm² feed-in; 6, 12 and 18 points; all mounting
+types; 12 colours; article numbers from the Phoenix PTFIX brochure) with bridges, reducing bridges and adapters;
+WAGO TOPJOB S 2002 3- and 4-conductor terminals; Hager phase busbars (horizontal KDN/KDS, vertical KCF/KCL);
+main-line branch terminals from Hager and f-tronic; and meters. Busbars and accessories are catalog-only for
+now: they are not placed on a DIN rail. It also contains DIN-rail power supplies and smart-home devices: Mean Well HDR-15-5 (5 V, 2.4 A),
 SONOFF Basic DIN Rail Zigbee switch (BASIC-ZB1GSP), Shelly 3EM and Shelly Pro 3EM 120A energy meters. Article
 names in the catalog are stored in German.
 

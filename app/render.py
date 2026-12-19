@@ -8,10 +8,13 @@ CAP = 45.0  # Ausschnitt der Abdeckung nach DIN 43880
 
 CAT_LABEL = {"ls": "LS-Schalter", "rcd": "FI-Schalter", "rcbo": "FI/LS", "afdd": "Brandschutzschalter", "spd": "Überspannungsschutz",
              "switch": "Schalter", "terminal": "Reihenklemme", "hlak": "Hauptleitungsabzweigklemme", "relay": "Schaltgerät",
-             "meter": "Zähler", "blank": "Leerplatz", "other": "Sonstiges"}
+             "meter": "Zähler", "blank": "Leerplatz", "other": "Sonstiges", "busbar": "Phasenschiene", "accessory": "Zubehör"}
 MODULAR = {"ls", "rcd", "rcbo", "afdd", "spd", "switch", "relay", "other", "blank"}
 HL_COL = {"gr": "#8f9499", "": "#8f9499", "bl": "#2f6fd0", "blue": "#2f6fd0", "pe": "#3f9b3f", "br": "#7a4a22", "brown": "#7a4a22", "sw": "#2a2a2a", "black": "#2a2a2a"}
 PEN_DEFAULT = ("top", "bottom")
+# Klemmen- und Verteilerblockfarben (Schlüssel = color im Katalog)
+TERM_COL = {"": "#a3a8ad", "blue": "#2f6fd0", "brown": "#7a4a22", "black": "#2a2a2a", "red": "#c62828", "yellow": "#f2c200",
+            "green": "#2e9e3f", "white": "#f4f4f1", "violet": "#7b3fa0", "pink": "#d9a3a8", "orange": "#f57c00"}
 ACT_COL = {"black": "#2b2b2b", "grey": "#7a7f85", "white": "#f7f7f7", "red": "#c62828", "blue": "#1e63b5", "green": "#2e9e3f", "yellow": "#f2c200", "orange": "#f57c00"}
 MARK_COL = {"red": "#ff1744", "yellow": "#ffea00", "magenta": "#ff00e5", "cyan": "#00e5ff"}
 # Hintergrund / Schriftfarbe der Beschriftungsfelder
@@ -157,16 +160,20 @@ def _device(o, media_dir, embed):
     if cat == "blank":
         s.append(f'<rect x="{x:.2f}" y="{cy-CAP/2:.2f}" width="{w:.2f}" height="{CAP}" fill="#e9e9e4" stroke="#aaa" stroke-width="0.25" stroke-dasharray="1.5 1"/>')
         return "".join(s)
+    if cat == "terminal" and d.get("block") == "ptfix":
+        return _distblock(d, x, y, w, h)
     if cat == "terminal":
         col = d.get("color") or ""
         if col == "pe":
             s.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h/2:.2f}" fill="#3f9b3f"/>')
             s.append(f'<rect x="{x:.2f}" y="{y+h/2:.2f}" width="{w:.2f}" height="{h/2:.2f}" fill="#e8d21d"/>')
         else:
-            s.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="{"#2f6fd0" if col == "blue" else "#a3a8ad"}"/>')
+            s.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="{TERM_COL.get(col, TERM_COL[""])}"/>')
         s.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="none" stroke="#555" stroke-width="0.2"/>')
         r = min(w * 0.3, 1.6)
-        for yy in (y + h * 0.18, y + h * 0.82):
+        n = max(2, int(d.get("connections") or 2))
+        for k in range(n):
+            yy = y + h * (0.18 + 0.64 * k / (n - 1))
             s.append(f'<circle cx="{x+w/2:.2f}" cy="{yy:.2f}" r="{r:.2f}" fill="#e6e6e6" stroke="#444" stroke-width="0.15"/>')
         s.append(f'<rect x="{x+w*0.2:.2f}" y="{cy-2.2:.2f}" width="{w*0.6:.2f}" height="4.4" fill="#fff" opacity="0.85"/>')
         return "".join(s)
@@ -412,6 +419,100 @@ def _pen_bar(x, y, w, h, kind, vertical=False):
     return "".join(o)
 
 
+def _distblock(d, x, y, w, h):
+    """Phoenix PTFIX-Verteilerblock: farbiger Körper, Push-in-Öffnungen in zwei Linien, Einspeisung am Ende."""
+    col = d.get("color") or ""
+    s = []
+    if col == "pe":
+        s.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" rx="1" fill="#3f9b3f"/>')
+        s.append(f'<path d="M{x:.2f} {y+h:.2f}L{x+w:.2f} {y:.2f}V{y+h:.2f}Z" fill="#e8d21d"/>')
+    else:
+        s.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" rx="1" fill="{TERM_COL.get(col, TERM_COL[""])}"/>')
+    s.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" rx="1" fill="none" stroke="#333" stroke-width="0.3"/>')
+    along = w >= h  # Öffnungen laufen entlang der langen Seite
+    length, across = (w, h) if along else (h, w)
+    feed = d.get("feed_mm2")
+    fl = min(9.9, length * 0.25) if feed else 0.0
+    pairs = max(1, int(d.get("points") or 6) // 2)
+    pitch = (length - fl - 2) / pairs
+    r = max(0.6, min(pitch * 0.3, across * 0.1, 1.6))
+
+    def pt(a, b):  # a entlang, b quer
+        return (x + a, y + b) if along else (x + b, y + a)
+    for i in range(pairs):
+        a = fl + 1 + pitch * (i + 0.5)
+        for b in (across * 0.3, across * 0.7):
+            cx, cy = pt(a, b)
+            s.append(f'<rect x="{cx-r:.2f}" y="{cy-r:.2f}" width="{2*r:.2f}" height="{2*r:.2f}" rx="0.3" fill="#3a3a3a"/>')
+            ox, oy = pt(a, b + (r + 1.1 if b > across / 2 else -(r + 1.1)))
+            s.append(f'<circle cx="{ox:.2f}" cy="{oy:.2f}" r="{r*0.55:.2f}" fill="#f2a900" stroke="#555" stroke-width="0.1"/>')
+    if feed:
+        cx, cy = pt(fl / 2 + 0.5, across / 2)
+        rr = min(fl * 0.3, across * 0.18)
+        s.append(f'<rect x="{cx-rr:.2f}" y="{cy-rr:.2f}" width="{2*rr:.2f}" height="{2*rr:.2f}" rx="0.4" fill="#2a2a2a"/>')
+        lx, ly = pt(fl + 0.5, 0)
+        lx2, ly2 = pt(fl + 0.5, across)
+        s.append(f'<line x1="{lx:.2f}" y1="{ly:.2f}" x2="{lx2:.2f}" y2="{ly2:.2f}" stroke="#333" stroke-width="0.25"/>')
+    return "".join(s)
+
+
+def bridges_svg(row):
+    """Steckbrücken zwischen benachbarten Klemmen/Verteilerblöcken einer Reihe (item.bridge = mit rechtem Nachbarn verbunden)."""
+    out, items = [], row["items"]
+    for a, b in zip(items, items[1:]):
+        if not a["item"].get("bridge") or a["item"]["dev"].get("category") != "terminal" or b["item"]["dev"].get("category") != "terminal":
+            continue
+        x1, x2 = a["x"] + a["w"] / 2, b["x"] + b["w"] / 2
+        yb = max(a["y"], b["y"]) + 3.5
+        out.append(f'<g class="bridge" pointer-events="none"><rect x="{x1-1.2:.2f}" y="{yb-1.2:.2f}" width="{x2-x1+2.4:.2f}" height="2.4" rx="1.2" fill="#d32f2f" stroke="#7f1d1d" stroke-width="0.2"/>'
+                   f'<circle cx="{x1:.2f}" cy="{yb:.2f}" r="0.6" fill="#fff"/><circle cx="{x2:.2f}" cy="{yb:.2f}" r="0.6" fill="#fff"/></g>')
+    return "".join(out)
+
+
+def feed_svg(cfg, g):
+    """Einspeisung (cfg.feed): Kabel mit farbigen Adern von oben oder unten, Beschriftung im Rand."""
+    f = cfg.get("feed") or {}
+    if not f.get("phases"):
+        return ""
+    W, H = g["W"], g["H"]
+    three = str(f.get("phases")) == "3"
+    system = f.get("system") or "TN-S"
+    cores = (["L1", "L2", "L3"] if three else ["L"]) + (["PEN"] if system == "TN-C" else ["N", "PE"])
+    colors = {"L": "#7a4a22", "L1": "#7a4a22", "L2": "#2a2a2a", "L3": "#8f9499", "N": "#2f6fd0", "PE": "pe", "PEN": "pe"}
+    bottom = f.get("entry") == "bottom"
+    side = f.get("side") or "left"
+    cx = {"left": 40.0, "middle": W / 2, "right": W - 40.0}.get(side, 40.0)
+    step = 2.4
+    x0 = cx - (len(cores) - 1) * step / 2
+    sx, sw = x0 - 2.4, (len(cores) - 1) * step + 4.8
+    sy0, sy1, cy0, cy1 = (H - 2, H + 12, H - 12, H - 2) if bottom else (-12, 2, 2, 12)
+    s = [f'<g class="feed"><rect x="{sx:.2f}" y="{sy0:.2f}" width="{sw:.2f}" height="{sy1-sy0:.2f}" rx="1" fill="#4a4a4a"/>']
+    for i, c in enumerate(cores):
+        xx = x0 + i * step
+        col = colors[c]
+        if col == "pe":
+            s.append(f'<line x1="{xx:.2f}" y1="{cy0:.2f}" x2="{xx:.2f}" y2="{cy1:.2f}" stroke="#3f9b3f" stroke-width="1.6"/>'
+                     f'<line x1="{xx:.2f}" y1="{cy0:.2f}" x2="{xx:.2f}" y2="{cy1:.2f}" stroke="#e8d21d" stroke-width="1.6" stroke-dasharray="1.2 1.2"/>')
+        else:
+            s.append(f'<line x1="{xx:.2f}" y1="{cy0:.2f}" x2="{xx:.2f}" y2="{cy1:.2f}" stroke="{col}" stroke-width="1.6"/>')
+    txt = [f'{"3~" if three else "1~"} {"/".join(cores)}', system]
+    if f.get("cable"):
+        txt.append(str(f["cable"]))
+    if f.get("mm2"):
+        txt.append(f'{f["mm2"]:g} mm²'.replace(".", ","))
+    if f.get("fuse_a"):
+        txt.append(f'{f["fuse_a"]:g} A')
+    anchor = {"left": "start", "middle": "middle", "right": "end"}.get(side, "start")
+    tx = {"left": x0 + (len(cores) - 1) * step + 5, "middle": cx, "right": x0 - 5}.get(side, cx)
+    if side == "middle":
+        tx = cx + (len(cores) - 1) * step / 2 + 5
+        anchor = "start"
+    ty = H + 8 if bottom else -6.5
+    s.append(f'<text x="{tx:.2f}" y="{ty:.2f}" font-size="3.6" text-anchor="{anchor}" fill="#333">'
+             f'<tspan font-weight="700">{esc(f.get("label") or "Einspeisung")}</tspan> · {esc(" · ".join(txt))}</text></g>')
+    return "".join(s)
+
+
 def pen_blocks_svg(cfg, g):
     """PE/N-Klemmenblöcke des Schranks (oben / Mitte / unten) je Feld. Liefert (svg, y der unteren Blöcke)."""
     pos = pen_positions(cfg)
@@ -543,7 +644,9 @@ def render_svg(cfg, media_dir, embed=False, standalone=True, crop=None):
                 lab = _label(o, y0, sh, k, rules)
             if lab:
                 s.append(f'<g class="lbl" data-id="{esc(o["item"]["id"])}">{lab}</g>')
+        s.append(bridges_svg(row))
         if over:
             s.append(f'<rect x="{x0+rw:.2f}" y="{cy-maxh/2-2:.2f}" width="{row["used"]-rw:.2f}" height="{maxh+4:.2f}" fill="#c62828" fill-opacity="0.25" stroke="#c62828" stroke-width="0.5" pointer-events="none"/>')
+    s.append(feed_svg(cfg, g))
     s.append("</svg>")
     return "".join(s)
