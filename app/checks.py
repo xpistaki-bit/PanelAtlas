@@ -44,8 +44,26 @@ def run_checks(cfg, lang="de"):
                     f"The meter in row {r['idx']+1} extends beyond the bottom of the enclosure ({o['h']:g} mm high).",
                     "Dimensions" if en else "Maßhaltigkeit", [o["item"]["id"]])
     # --- Phasenschienen und Kabel
-    from . import connect
+    from . import bom, connect
     connect.checks(cfg, add, en)
+    # --- Steckbrücken und PTFIX-Montage
+    rowmap = {}
+    for it in items:
+        rowmap.setdefault(it.get("row", 0), []).append(it)
+    for row in rowmap.values():
+        for a, b in zip(row, row[1:]):
+            if a.get("bridge") and "terminal" == a["dev"].get("category") == b["dev"].get("category") \
+                    and bom.ptfix_cs(a["dev"]) and bom.ptfix_cs(b["dev"]) and bom.ptfix_cs(a["dev"]) != bom.ptfix_cs(b["dev"]):
+                add("ptfix-bridge-" + a["id"], "warn",
+                    f"Steckbrücke zwischen {a['dev'].get('type_name')} und {b['dev'].get('type_name')}: PTFIX 1,5 und 2,5 lassen sich nicht brücken.",
+                    f"Plug-in bridge between {a['dev'].get('type_name')} and {b['dev'].get('type_name')}: PTFIX 1.5 and 2.5 cannot be bridged.",
+                    ids=(a["id"], b["id"]))
+    for it in items:
+        tn = it["dev"].get("type_name") or ""
+        if bom.ptfix_cs(it["dev"]) and not tn.endswith(("-NS35", "-NS35A")) and not it.get("adapter"):
+            add("ptfix-mount-" + it["id"], "info",
+                f"{tn} hat keinen Fuß für die Hutschiene NS 35: Tragschienenadapter PTFIX-NS35 oder -NS35A vorsehen (PTFIX-Konfigurator).",
+                f"{tn} has no foot for the NS 35 DIN rail: add a PTFIX-NS35 or -NS35A rail adapter (PTFIX configurator).", ids=(it["id"],))
     # --- Einspeisung (immer aktiv, wenn angegeben)
     feed = cfg.get("feed") or {}
     if str(feed.get("phases") or "") == "1":

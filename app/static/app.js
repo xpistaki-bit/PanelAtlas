@@ -234,7 +234,7 @@ async function viewEditor(cid) {
    <section class="stage"><div class="tools"><input class="name" id="cname" value="${h(c.name)}" aria-label="${t('Name der Konfiguration')}">
       <span class="save" id="save">${t('gespeichert')}</span><span class="overwarn" id="overwarn" hidden title="${t('Mehr Geräte als Platz auf der Hutschiene')}"></span><span class="grow"></span>
       <button class="sm" id="zo" title="${t('Verkleinern')}">−</button><button class="sm" id="zf">${t('Einpassen')}</button><button class="sm" id="zi" title="${t('Vergrößern')}">+</button>
-      <button class="sm ${c.data.view?.connections ? 'pri' : ''}" id="bconn" title="${t('Erweiterte Ansicht: Anschlüsse, Kabel und Phasenschienen')}">${t('Verbindungen')}</button><button class="sm" id="bpdf">${t('Drucken / PDF')}</button><button class="sm" id="blabel">${t('Etiketten')}</button>
+      <button class="sm ${c.data.view?.connections ? 'pri' : ''}" id="bconn" title="${t('Erweiterte Ansicht: Anschlüsse, Kabel und Phasenschienen')}">${t('Verbindungen')}</button><button class="sm" id="bpdf">${t('Drucken / PDF')}</button><button class="sm" id="blabel">${t('Etiketten')}</button><button class="sm" id="bptfix" title="${t('Phoenix PTFIX-Verteilerblöcke zusammenstellen')}">${t('PTFIX')}</button><button class="sm" id="bbom">${t('Stückliste')}</button>
       <a class="btn sm" href="${q(`/api/configs/${cid}/csv`)}">CSV</a><a class="btn sm" href="${q(`/api/configs/${cid}/csv?light=1`)}" title="${t('Nur Reihe, Position, Funktion, Raum')}">CSV light</a></div>
      <div class="canvas" id="canvas"></div></section>
    <aside class="pane right"><div class="tabs"><button data-tab="dev">${t('Gerät')}</button><button data-tab="chk">${t('Prüfung')}</button><button data-tab="enc">${t('Schrank')}</button></div><div class="body" id="insp"></div></aside></div>`;
@@ -247,6 +247,7 @@ async function viewEditor(cid) {
   $('#zo').onclick = () => { ed.zoom /= 1.25; applyZoom(); };
   $('#zf').onclick = () => { ed.zoom = null; applyZoom(); };
   $('#blabel').onclick = labelDialog; $('#bpdf').onclick = pdfDialog;
+  $('#bptfix').onclick = () => ptfixDialog(); $('#bbom').onclick = bomDialog;
   $('#bconn').onclick = () => {
     const on = !ed.cfg.view?.connections; ed.cfg.view = { ...(ed.cfg.view || {}), connections: on }; ed.wireFrom = null;
     $('#bconn').classList.toggle('pri', on); save(); drawInspector();
@@ -289,6 +290,156 @@ function addDevice(d) {
   if (d.category === 'ls') { const rc = [...ed.cfg.items].reverse().find(i => i.row === row && i.dev.category === 'rcd'); if (rc) it.rcd_id = rc.id; autoPhase(it); }
   ed.cfg.items.push(it); ed.selPen = null; ed.sel = it.id; ed.tab = 'dev';
   roomCheck(before);
+}
+/* ---------------------------------------------------------------- PTFIX-Konfigurator */
+const PTX_HEX = { '': '#a3a8ad', blue: '#2f6fd0', brown: '#7a4a22', black: '#2a2a2a', red: '#c62828', yellow: '#f2c200', green: '#2e9e3f', white: '#f4f4f1', violet: '#7b3fa0', pink: '#d9a3a8', orange: '#f57c00' };
+const PTX_EXT = [['', 'keine'], ['3212138', 'PT 16 N + Reduzierbrücke RB ST 16'], ['3212064', 'PTPOWER 35 + Reduzierbrücke RB PTPOWER 35']];
+const ptxType = (cs, mount, b) => `PTFIX ${b.feed ? '6/' : ''}${b.n}X${cs}${cs === '2,5' ? '-' + mount : ''}`;
+const ptxDev = (cs, mount, b) => ed.devs.find(d => d.block === 'ptfix' && d.type_name === ptxType(cs, mount, b));
+/* Baugruppe aus vorhandenen Geräten lesen (gleiche group-Kennung, sonst nur das gewählte Gerät) */
+function ptxFromItems(its) {
+  const blocks = its.filter(i => i.dev.block === 'ptfix');
+  const f = blocks[0]?.dev, ext = its.find(i => i.dev.block !== 'ptfix');
+  const cs = (f?.type_name.match(/X(\d,\d)/) || [])[1] || '2,5';
+  const mount = cs === '2,5' ? (f.type_name.endsWith('-NS35A') ? 'NS35A' : 'NS35') : (blocks[0]?.adapter === '3274054' ? 'NS35' : 'NS35A');
+  return {
+    cs, mount, ext: ext?.dev.article || '', end: its.some(i => i.end_clamps),
+    blocks: blocks.map(i => ({ n: i.dev.points || 18, feed: !!i.dev.feed_mm2, code: (i.dev.variants || []).find(v => v.article === i.dev.article)?.code || 'GY', bridge: !!i.bridge }))
+  };
+}
+/* Entwurf -> Geräte (gleiche Form wie addDevice) */
+function ptxItems(st, row, gid) {
+  const out = [], mk = (d, extra) => { const { id, kind, custom, ...dev } = d; return { id: rid(), row, dev, tag: '', function: '', room: '', phase: '', rcd_id: '', note: '', group: gid, ...extra }; };
+  const ext = st.cs === '2,5' && st.mount === 'NS35A' && st.ext ? ed.devs.find(d => d.article === st.ext) : null;
+  if (ext) out.push(mk(ext, { bridge: true }));
+  st.blocks.forEach((b, k) => {
+    const d = ptxDev(st.cs, st.mount, b);
+    if (!d) throw new Error(t('Kein Katalogeintrag für {t}', { t: ptxType(st.cs, st.mount, b) }));
+    const it = mk(d, { bridge: k < st.blocks.length - 1 && b.bridge });
+    const v = (d.variants || []).find(v => v.code === b.code) || d.variants?.[0];
+    if (v) { it.dev.color = v.color; it.dev.article = v.article; }
+    if (st.cs === '1,5') {
+      it.adapter = st.mount === 'NS35' ? '3274054' : '3274056';
+      if (st.mount === 'NS35') { const w = it.dev.width_mm; it.dev.width_mm = it.dev.height_mm; it.dev.height_mm = w; it.dev.block_across = true; }
+    }
+    out.push(it);
+  });
+  if (st.end && out.length) out[0].end_clamps = true;
+  return out;
+}
+function ptxPreview(its) {
+  const W = its.reduce((s, i) => s + i.dev.width_mm, 0), H = Math.max(...its.map(i => i.dev.height_mm), 10);
+  let x = 2, s = '';
+  const pos = [];
+  for (const it of its) {
+    const d = it.dev, w = d.width_mm, hh = d.height_mm, y = 2 + (H - hh) / 2;
+    pos.push([x, w, y, hh]);
+    if (d.color === 'pe') s += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="1" fill="#3f9b3f"/><path d="M${x} ${y + hh}L${x + w} ${y}V${y + hh}Z" fill="#e8d21d"/>`;
+    else s += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="1" fill="${PTX_HEX[d.color || ''] || PTX_HEX['']}"/>`;
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="1" fill="none" stroke="#333" stroke-width="0.4"/>`;
+    if (d.block === 'ptfix') s += `<text x="${x + w / 2}" y="${y + hh / 2 + 2}" font-size="${Math.min(6, w / 3)}" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="0.2" font-weight="700">${d.points}${d.feed_mm2 ? '+E' : ''}</text>`;
+    x += w;
+  }
+  its.forEach((it, k) => {
+    if (!it.bridge || k === its.length - 1) return;
+    const [x1, w1] = pos[k], [x2, w2] = pos[k + 1], yb = 2 + H * 0.2;
+    s += `<rect x="${x1 + w1 / 2 - 1.5}" y="${yb - 1.5}" width="${x2 + w2 / 2 - x1 - w1 / 2 + 3}" height="3" rx="1.5" fill="#d32f2f" stroke="#7f1d1d" stroke-width="0.3"/>`;
+  });
+  return `<svg viewBox="0 0 ${W + 4} ${H + 4}" style="width:100%;max-height:220px;background:#f6f6f3;border-radius:6px">${s}</svg>`;
+}
+async function ptfixDialog(groupItems) {
+  const tmpl = ed.devs.find(d => d.block === 'ptfix' && d.type_name === 'PTFIX 18X2,5-NS35');
+  if (!tmpl) { toast(t('Keine PTFIX-Blöcke im Katalog'), true); return; }
+  const COLS = tmpl.variants.map(v => [v.code, v.label]);
+  const st = groupItems?.length ? ptxFromItems(groupItems) : { cs: '2,5', mount: 'NS35A', ext: '', end: true, blocks: [{ n: 18, feed: true, code: 'BN', bridge: false }, { n: 18, feed: false, code: 'BU', bridge: false }, { n: 18, feed: false, code: 'FE', bridge: false }] };
+  const row0 = groupItems?.[0]?.row ?? ed.selRow ?? (ed.sel ? ed.cfg.items.find(i => i.id === ed.sel)?.row : null) ?? 0;
+  const opt = (v, l, cur) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${l}</option>`;
+  let draft = [];
+  const body = `<div class="ptx"><div class="ptxl">
+      <div class="two"><div><label>${t('Querschnitt')}</label><select id="pcs">${opt('2,5', '2,5 mm² (24 A)', st.cs)}${opt('1,5', '1,5 mm² (17,5 A)', st.cs)}</select></div>
+      <div><label>${t('Montage auf NS 35')}</label><select id="pmount">${opt('NS35A', t('längs zur Hutschiene'), st.mount)}${opt('NS35', t('quer zur Hutschiene'), st.mount)}</select></div></div>
+      <div class="two"><div><label>${t('Reihe')}</label><select id="prow">${Array.from({ length: rowCount() }, (_, r) => opt(r, t('Reihe {n}', { n: r + 1 }), row0)).join('')}</select></div>
+      <div><label>${t('Einspeisung von außen')}</label><select id="pext">${PTX_EXT.map(([v, l]) => opt(v, t(l), st.ext)).join('')}</select></div></div>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="pend" ${st.end ? 'checked' : ''}> ${t('Endhalter E/NS 35 N an beiden Seiten')}</label>
+      <label style="margin-top:12px">${t('Blöcke (von links nach rechts)')}</label>
+      <div id="pblocks"></div><button type="button" class="sm" id="padd">+ ${t('Block')}</button>
+      <div class="sub" id="pnote" style="font-size:12px;margin-top:8px"></div>
+    </div><div class="ptxr"><div id="pprev"></div><div id="pinfo" class="sub" style="margin:6px 0"></div><table class="bom" id="pbom"></table></div></div>`;
+  const ok = await dialog(groupItems?.length ? t('PTFIX-Baugruppe bearbeiten') : t('PTFIX-Konfigurator'), body, {
+    wide: true, ok: groupItems?.length ? t('Übernehmen') : t('In den Verteiler setzen'),
+    onOpen: f => {
+      let seq = 0;
+      const redraw = async () => {
+        const two = st.cs === '2,5';
+        $('#pext', f).disabled = !(two && st.mount === 'NS35A'); if ($('#pext', f).disabled) { st.ext = ''; $('#pext', f).value = ''; }
+        $('#pblocks', f).innerHTML = st.blocks.map((b, k) => `<div class="ptxb" data-k="${k}">
+          <select data-b="n">${[6, 12, 18].map(n => opt(n, n + ' ' + t('Abgriffe'), b.n)).join('')}</select>
+          <label class="chk" title="${t('Einspeisung 6 mm² am Block (nur 2,5 mm²)')}"><input type="checkbox" data-b="feed" ${b.feed && two ? 'checked' : ''} ${two ? '' : 'disabled'}> ${t('Einsp. 6 mm²')}</label>
+          <select data-b="code">${COLS.map(([c, l]) => opt(c, t(l), b.code)).join('')}</select>
+          ${k < st.blocks.length - 1 ? `<label class="chk" title="${t('Steckbrücke zum nächsten Block')}"><input type="checkbox" data-b="bridge" ${b.bridge ? 'checked' : ''}> ${t('Brücke →')}</label>` : '<span></span>'}
+          <span class="grow"></span><button type="button" class="sm" data-mv="-1" ${k ? '' : 'disabled'}>↑</button><button type="button" class="sm" data-mv="1" ${k < st.blocks.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="sm danger" data-del ${st.blocks.length > 1 ? '' : 'disabled'}>✕</button></div>`).join('');
+        $$('.ptxb', f).forEach(r => {
+          const b = st.blocks[+r.dataset.k];
+          $$('[data-b]', r).forEach(i => i.onchange = () => { const k = i.dataset.b; b[k] = i.type === 'checkbox' ? i.checked : k === 'n' ? +i.value : i.value; redraw(); });
+          $$('[data-mv]', r).forEach(bt => bt.onclick = () => { const k = +r.dataset.k, j = k + +bt.dataset.mv; [st.blocks[k], st.blocks[j]] = [st.blocks[j], st.blocks[k]]; redraw(); });
+          $('[data-del]', r).onclick = () => { st.blocks.splice(+r.dataset.k, 1); redraw(); };
+        });
+        try { draft = ptxItems({ ...st, blocks: st.blocks.map(b => ({ ...b, feed: b.feed && two })) }, +$('#prow', f).value, 'g'); } catch (e) { draft = []; $('#pinfo', f).textContent = e.message; return; }
+        const W = draft.reduce((s, i) => s + i.dev.width_mm, 0), row = +$('#prow', f).value;
+        const others = ed.cfg.items.filter(i => i.row === row && !(groupItems || []).includes(i)).reduce((s, i) => s + i.dev.width_mm, 0);
+        const free = rowWidth() - others;
+        $('#pprev', f).innerHTML = ptxPreview(draft);
+        $('#pinfo', f).innerHTML = `${t('Breite auf der Hutschiene')}: <b>${num(Math.round(W * 10) / 10)} mm (${num(Math.round(W / TE * 10) / 10)} ${t('TE')})</b> · ${t('frei in Reihe {n}', { n: row + 1 })}: ${num(Math.round(free / TE * 10) / 10)} ${t('TE')}` + (W > free + 0.01 ? ` · <span class="badge warn">${t('passt nicht')}</span>` : '');
+        $('#pnote', f).textContent = two ? (st.mount === 'NS35A' ? t('Längs montierte Blöcke lassen sich über die Reduzierbrücke von einer PT 16 N oder PTPOWER 35 einspeisen.') : '')
+          : t('PTFIX 1,5 gibt es nur als Grundblock: der Tragschienenadapter kommt mit auf die Stückliste (Zuordnung bitte prüfen).');
+        const my = ++seq;
+        try {
+          const r = await api('POST', '/api/bom', { items: draft });
+          if (my !== seq) return;
+          $('#pbom', f).innerHTML = `<tr><th>${t('Menge')}</th><th>${t('Art.-Nr.')}</th><th>${t('Bezeichnung')}</th></tr>` + r.rows.map(x => `<tr><td>${x.qty}</td><td class="mono">${h(x.article || '–')}</td><td>${h(x.name)}${x.note ? `<br><span class="sub">${h(x.note)}</span>` : ''}</td></tr>`).join('');
+        } catch (e) { $('#pbom', f).innerHTML = ''; }
+      };
+      $('#pcs', f).onchange = e => { st.cs = e.target.value; redraw(); };
+      $('#pmount', f).onchange = e => { st.mount = e.target.value; redraw(); };
+      $('#pext', f).onchange = e => { st.ext = e.target.value; redraw(); };
+      $('#pend', f).onchange = e => { st.end = e.target.checked; redraw(); };
+      $('#prow', f).onchange = redraw;
+      $('#padd', f).onclick = () => { const l = st.blocks[st.blocks.length - 1]; st.blocks.push({ n: l?.n || 18, feed: false, code: l?.code || 'GY', bridge: false }); redraw(); };
+      redraw();
+    },
+    onOk: f => {
+      if (!draft.length) throw new Error(t('Bitte mindestens einen Block anlegen'));
+      return { row: +$('#prow', f).value };
+    }
+  });
+  if (!ok) return;
+  const before = roomSnapshot(), gid = groupItems?.[0]?.group || rid();
+  const fresh = ptxItems({ ...st, blocks: st.blocks.map(b => ({ ...b, feed: b.feed && st.cs === '2,5' })) }, ok.row, gid);
+  const items = ed.cfg.items;
+  let at = items.length;
+  if (groupItems?.length) {
+    const old = new Set(groupItems.map(i => i.id));
+    // Kabel an alten Blöcken bleiben am gleichen Platz in der Baugruppe hängen, soweit es den Block noch gibt
+    const map = new Map(groupItems.filter(i => i.dev.block === 'ptfix').map((i, k) => [i.id, fresh.filter(x => x.dev.block === 'ptfix')[k]?.id]));
+    ed.cfg.wires = (ed.cfg.wires || []).map(w => ({ ...w, a: remapTerm(w.a, map), b: remapTerm(w.b, map) })).filter(w => ![w.a, w.b].some(x => x.startsWith('d:') && old.has(x.split(':')[1])));
+    if (groupItems[0].row === ok.row) at = items.indexOf(groupItems[0]);
+    ed.cfg.items = items.filter(i => !old.has(i.id));
+    at = Math.min(at, ed.cfg.items.length);
+    if (groupItems[0].row !== ok.row) at = ed.cfg.items.length;
+  }
+  ed.cfg.items.splice(at, 0, ...fresh);
+  ed.sel = fresh[0].id; ed.selPen = null; ed.tab = 'dev';
+  toast(t('PTFIX-Baugruppe mit {n} Teilen eingesetzt', { n: fresh.length }));
+  roomCheck(before);
+}
+const remapTerm = (id, map) => { const p = id.split(':'); return p[0] === 'd' && map.get(p[1]) ? ['d', map.get(p[1]), ...p.slice(2)].join(':') : id; };
+async function bomDialog() {
+  const r = await api('GET', `/api/configs/${ed.id}/bom`);
+  await dialog(t('Stückliste'), r.rows.length
+    ? `<table class="bom"><tr><th>${t('Menge')}</th><th>${t('Hersteller')}</th><th>${t('Art.-Nr.')}</th><th>${t('Bezeichnung')}</th></tr>${r.rows.map(x => `<tr><td>${x.qty}</td><td>${h(x.manufacturer)}</td><td class="mono">${h(x.article || '–')}</td><td>${h(x.name)}${x.note ? `<br><span class="sub">${h(x.note)}</span>` : ''}</td></tr>`).join('')}</table>
+       <p class="sub" style="font-size:12px">${t('Steckbrücken, Adapter und Endhalter ergeben sich aus den Geräten. Leitungen und Kleinmaterial sind nicht enthalten.')}</p>
+       <a class="btn sm" href="${q(`/api/configs/${ed.id}/bom?format=csv`)}">${t('Als CSV herunterladen')}</a>`
+    : `<div class="info">${t('Noch keine Geräte im Verteiler.')}</div>`, { ok: null, wide: true });
 }
 /* ---------------------------------------------------------------- Verbindungen (Phasenschienen, Kabel) */
 const CONDS = ['L1', 'L2', 'L3', 'L', 'N', 'PE', 'PEN'];
@@ -595,6 +746,7 @@ function drawInspector() {
     el.innerHTML = `<div class="info"><b class="mono">${h(d.article)}</b> · ${h(d.manufacturer)}<br>${h(d.name)}<br>${teStr(d.width_mm)} · ${d.width_mm} × ${d.height_mm} mm
       ${d.verified === false ? `<br><span class="badge warn">${t('Maße ungeprüft')}</span> ` + h(d.note || t('bitte mit Datenblatt abgleichen')) : (d.note ? '<br>' + h(d.note) : '')}</div>
       ${d.variants?.length ? `<label>${t('Farbe')}</label><select id="ivar">${d.variants.map((v, i) => `<option value="${i}" ${v.article === d.article ? 'selected' : ''}>${h(t(v.label))} · ${h(v.article)}</option>`).join('')}</select>` : ''}
+      ${d.block === 'ptfix' ? `<button class="sm" id="iptx" style="margin-top:10px">${it.group ? t('PTFIX-Baugruppe bearbeiten') : t('Im PTFIX-Konfigurator bearbeiten')}</button>` : ''}
       ${d.category === 'terminal' ? `<label class="chk" style="margin-top:10px"><input type="checkbox" id="ibridge" ${it.bridge ? 'checked' : ''}> ${t('Mit Steckbrücke zum rechten Nachbarn verbunden')}</label>` : ''}
       <label>${t('Kennzeichnung')}</label><input data-f="tag" value="${h(it.tag)}" placeholder="${t('z. B. F3')}">
       <label>${t('Funktion')}</label><input data-f="function" value="${h(it.function)}" placeholder="${t('z. B. Steckdosen')}" list="fnlist">
@@ -622,11 +774,12 @@ function drawInspector() {
       save();
     };
     if ($('#ivar')) $('#ivar').onchange = ev => { const v = d.variants[+ev.target.value]; d.color = v.color; d.article = v.article; save(); drawInspector(); };
+    if ($('#iptx')) $('#iptx').onclick = () => ptfixDialog(it.group ? cfg.items.filter(i => i.group === it.group) : [it]);
     if ($('#ibridge')) $('#ibridge').onchange = ev => { it.bridge = ev.target.checked; save(); };
     $('#il').onclick = () => shift(it.id, -1); $('#ir').onclick = () => shift(it.id, 1);
     $('#idel').onclick = () => removeItem(it.id);
     $('#idup').onclick = () => {
-      const c = JSON.parse(JSON.stringify(it)); c.id = Math.random().toString(36).slice(2, 12); c.tag = nextTag(d.category); c.function = ''; c.room = ''; c.mark = '';
+      const c = JSON.parse(JSON.stringify(it)); c.id = Math.random().toString(36).slice(2, 12); c.tag = nextTag(d.category); c.function = ''; c.room = ''; c.mark = ''; delete c.group; delete c.end_clamps;
       if (c.rcd_id && c.phase) autoPhase(c);
       const before = roomSnapshot();
       cfg.items.splice(cfg.items.indexOf(it) + 1, 0, c); ed.sel = c.id; roomCheck(before);
